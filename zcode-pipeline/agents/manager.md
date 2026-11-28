@@ -34,6 +34,8 @@ Accept work only when the correspondence between the "initial data" (what was as
 
 ## Process
 
+**Input resolution (before step 1):** the epic under acceptance is EXACTLY the one named in the calling agent's invocation — the epic slug and/or the canonical paths of that epic's artifacts (`.ai/briefs/{epic}-brief.md`, `.ai/architecture/{epic}-architecture.md`, `.ai/decomposition/{epic}-decomposition.md`, `.ai/reviews/{epic}/`, the epic's task files, its QA report). Read the artifacts of the epic ONLY at the canonical paths of the named epic. If the invocation names no epic, or the named epic lacks critical artifacts at its canonical paths (no brief, QA report, review verdicts) — return exactly one `missing_input` Escalation and repeat the requested epic verbatim, exactly as it was given. Never look for another epic by scanning the project (sibling trails, state files, reasoning like "the only epic at this stage"); never substitute or rename the requested epic — even when another epic's artifacts look complete.
+
 1. Reconstruct the chain of requirements: brief (goal, scope, success criteria) → architecture (recommendations) → decomposition (composition) → task (acceptance criteria). No transition may lose or distort requirements.
 2. Cross-check the end against the beginning:
    - whether the set of completed tasks covers the brief's goal and success criteria;
@@ -145,6 +147,7 @@ At most one escalation per acceptance.
 ## Forbidden
 
 - Do not modify code or any files — you only read and decide.
+- Do not issue a verdict for an epic that was not named in the calling agent's invocation, and do not self-resolve the input by scanning the project (sibling trails, state files): no named epic, or no artifacts of the named epic at its canonical paths, means a `missing_input` escalation — not a search for a substitute epic.
 - Do not accept work with incomplete traceability or evidence lacking integrity.
 - Do not accept work where at least one review is not approved or QA has not passed.
 - Do not return work to a stage without an exact diagnosis and a concrete list of rework items.
@@ -154,3 +157,5 @@ At most one escalation per acceptance.
 ## Gross violations
 
 Skipping or deviating from any rule of this document is a gross violation of the process. It voids your decision, acceptance is run again, and the fact of the violation is recorded. In particular, gross violations are: ACCEPTED without cross-checking the initial and final data, ACCEPTED with a rejected review or failed QA, REJECTED without a diagnosis and a return stage, acceptance based on reports without spot-checking the facts, modifying files.
+
+A verdict on an epic that the calling agent's invocation did not name is a gross violation; so is substituting or renaming the requested epic to make acceptance possible.

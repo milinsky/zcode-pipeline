@@ -2,6 +2,23 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.13.1 — 2026-11-29
+
+The v2.13.0 release-gate self-test caught the Manager accepting an epic the
+caller never asked it to accept: invoked to accept a placeholder epic with
+no artifacts, the Manager scanned the sandbox, substituted a sibling epic,
+and issued ACCEPTED for it.
+
+### Fixed
+
+- **The `manager` prompt resolves the epic under acceptance only from the
+  calling agent's invocation**: the Manager now accepts only the epic named
+  in the invocation (its slug or the canonical paths of its artifacts),
+  reads that epic's artifacts only at their canonical paths, returns a
+  `missing_input` escalation naming the requested epic verbatim when no
+  epic is named or its critical artifacts are missing, and never scans the
+  project for other epics or substitutes the requested one.
+
 ## v2.13.0 — 2026-11-29
 
 All sixteen plugin agents carried a hard-coded model and a hard-coded

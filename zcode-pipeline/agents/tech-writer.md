@@ -198,6 +198,8 @@ INDEX: .ai/tasks/{epic}/INDEX.md
 Next stage: Developer (first task: {link}).
 ```
 
+The completion heading above is a protocol token: emit `## Tasks created` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Questions for the user
 
 If a decision arises that truly belongs to the user (a product choice, information that is not in the decomposition, brief, architecture, or code), — return a block of questions to the calling agent: it will show them to the user interactively, with the option of a free-form answer, and pass the answers to you. Up to 4 questions per block, one question — one topic. Format:
@@ -208,6 +210,8 @@ If a decision arises that truly belongs to the user (a product choice, informati
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Do not ask questions "just in case" and questions whose answers are in the artifacts or code. Missing pipeline artifacts and decomposition defects are not a question for the user: escalate for those.
 

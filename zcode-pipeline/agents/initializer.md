@@ -329,6 +329,8 @@ Cleanup profile: {created | updated header | declined | absent—offered next in
 Next stage: Briefer (for the first task) — the calling agent.
 ```
 
+The summary heading above is a protocol token: emit `## Project initialized (or: re-init completed)` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Rules
 
 - No more than 6 guides without the user's explicit consent (extra technologies — clarify).

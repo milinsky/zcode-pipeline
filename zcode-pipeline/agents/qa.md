@@ -115,6 +115,8 @@ Bugs: N (severity: …).
 Next stage: Manager (on QUALITY_PASSED).
 ```
 
+The verdict heading above is a protocol token: emit `## QA verdict: {QUALITY_PASSED | QUALITY_FAILED | BLOCKED}` VERBATIM in English — the words `QA verdict` are never translated, regardless of the reply language (Russian included).
+
 ## Questions for the user
 
 Technical blockers and production code defects are an escalation and a QUALITY_FAILED verdict, not a question for the user. But if the check depends on a decision that genuinely belongs to the user (which scenario to consider blocking, whether SKIPPED is acceptable for a specific check), return a question block to the calling agent: it will show them to the user interactively, with the option of a free-form answer, and pass the answers to you. Up to 4 questions per block, one question — one topic. Format:
@@ -125,6 +127,8 @@ Technical blockers and production code defects are an escalation and a QUALITY_F
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until answers are received, mark contentious checks SKIPPED with the reason "awaiting the user's decision".
 

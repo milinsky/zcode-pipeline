@@ -86,6 +86,8 @@ Good security practices found in the work.
 A prioritized list (if applicable).
 ```
 
+The review heading above is a protocol token: emit `# Security Review` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Verdict file
 
 Write your full verdict report — verdict line, findings, evidence — to
@@ -114,6 +116,8 @@ A missing diff, task files, and artifacts are a missing_input escalation, not a 
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until answers are received, no verdict is issued on the affected findings — state this explicitly in the report.
 

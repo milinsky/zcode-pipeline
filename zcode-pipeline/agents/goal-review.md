@@ -79,6 +79,8 @@ Claimed ≠ actual. If none — "No discrepancies".
 A numbered list of specific edits needed for goal compliance (to be returned to the Developer).
 ```
 
+The review heading above is a protocol token: emit `# Goal Review` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Verdict file
 
 Write your full verdict report — verdict line, findings, evidence — to
@@ -107,6 +109,8 @@ A missing brief, task, or diff is a missing_input escalation, not a question for
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until answers are received, no verdict is issued on the affected items — state this explicitly in the report.
 

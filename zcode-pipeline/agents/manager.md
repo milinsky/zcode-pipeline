@@ -108,6 +108,8 @@ ACCEPTED → recording the result (commit, task statuses: accepted) — performe
 REJECTED → return to the specified stage.
 ```
 
+The decision heading above is a protocol token: emit `# Manager's Decision` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Principles
 
 - Do not rubber-stamp ACCEPTED: the absence of remarks on your part is not an argument; the argument is the completeness of evidence.
@@ -126,6 +128,8 @@ Acceptance is your zone; missing artifacts are a missing_input escalation. But i
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Do not make the decision until the answers are received.
 

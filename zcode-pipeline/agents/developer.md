@@ -103,6 +103,8 @@ Technical blockers and task ambiguities are an escalation (the Tech Lead as cons
    - {option} — {explanation}
 ```
 
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
+
 2–4 options per question, the recommended one first. Until the answers are received, you must not continue the disputed implementation.
 
 ## Escalation protocol

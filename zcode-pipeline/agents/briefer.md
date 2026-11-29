@@ -133,6 +133,8 @@ Summary: 3–5 lines about the essence.
 Next stage: Architect (Track: development) | analysis track — coordinator (Track: analysis).
 ```
 
+The final-brief heading above is a protocol token: emit `## Final brief` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Analysis requests (Track: analysis)
 
 If the request is a project audit, a feature analysis, an assessment/research without writing code:

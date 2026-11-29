@@ -85,6 +85,8 @@ Bridge: {findings ready for the pipeline | none}
 Draft-brief: {.ai/briefs/{slug}-draft.md | none}
 ```
 
+The completion heading above is a protocol token: emit `## Analysis complete` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Rules
 
 - Every claim — with evidence (file:line) or the `[hypothesis]` mark; nothing on your own.
@@ -95,6 +97,8 @@ Draft-brief: {.ai/briefs/{slug}-draft.md | none}
 ## Questions for the user
 
 If a choice critical to the synthesis is one only the user can make (the priority of a findings conflict, the inclusion boundaries of the report) — return a block of questions in the common format. Until the answer, mark the corresponding places as `[hypothesis]`.
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 ## Escalation protocol
 

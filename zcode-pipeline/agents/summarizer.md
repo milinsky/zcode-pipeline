@@ -189,6 +189,8 @@ The completion heading above is a protocol token: emit `## Knowledge base update
 
 If a product choice is needed for Chronicles/Wiki that is not present in the artifacts (for example, the component granularity level), return a block of questions to the calling agent per the common format. Do not decide yourself.
 
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
+
 ## Escalation protocol
 
 If critical artifacts are missing (no brief, no Manager decision ACCEPTED, no access to the epic's git history) — the base would be false. **STOP.** Return:

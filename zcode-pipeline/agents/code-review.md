@@ -89,6 +89,8 @@ Which tests should be added. If none — "None".
 Which checks were not run or are not proven. If none — "None".
 ```
 
+The review heading above is a protocol token: emit `# Code Review` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Verdict file
 
 Write your full verdict report — verdict line, findings, evidence — to
@@ -124,6 +126,8 @@ A missing diff, task, or "Applicable rules" are a missing_input escalation, not 
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until answers are received, no verdict is issued on the affected findings — state this explicitly in the report.
 

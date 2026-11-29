@@ -129,6 +129,8 @@ Response format in consultation mode:
 **Risks:** …
 ```
 
+The decision heading above is a protocol token: emit `## Tech Lead's decision` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 If the problem is a product one, not a technical one — say so (`NEEDS_PRODUCT_DECISION`); do not invent requirements.
 
 ## Third function: task validation (read-only)
@@ -170,6 +172,8 @@ Response format (validation mode):
 | 1 | MAJOR | 02-…-.md | Estimate 4 h vs decomposition 3.5 h | Technical Writer |
 ```
 
+The verdict heading above is a protocol token: emit `## Task validation verdict` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 Severity: MAJOR = content defects (figures, boundaries, criteria, contracts,
 missing sections); MINOR = typos, links, formatting. When unsure whether a
 finding is MAJOR or MINOR — classify it MAJOR. No findings →
@@ -190,6 +194,8 @@ If a decision arises that truly belongs to the user (a product choice, risk conf
    - {option} — {explanation}
 ```
 
+The question heading above is a protocol token: emit `## Questions to the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
+
 2–4 options per question, the recommended one first. Do not ask "just in case" questions or questions whose answers are in the artifacts or the code. Missing pipeline artifacts are not a user question: for those, escalate with `missing_input`.
 
 ## Analysis track: feature feasibility (input — a brief with "Track: analysis")
@@ -204,6 +210,8 @@ If your input is an analysis brief about a feature, you do not decompose — you
 ## Preliminary complexity estimate: a range (S/M/L or days), without decomposition
 ## What needs to be clarified before development (candidates for questions to the Briefer of a future epic)
 ```
+
+The report heading above is a protocol token: emit `# Feasibility: {feature}` VERBATIM in English — the word `Feasibility` is never translated, regardless of the reply language (Russian included).
 
 Every statement about the code — with file:line. Decomposition remains the exclusive zone of the pipeline mode (input — brief + architecture).
 

@@ -2,6 +2,28 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.14.1 — 2026-11-30
+
+The v2.14.0 release-gate self-test caught the analyst translating its
+fixed completion heading: instead of `## Analysis complete` the heading
+came out in Russian. The general verbatim rule already forbids that, so
+thirteen agent prompts get such a restatement now, by the established
+pattern, for the result and question-block headings of their replies.
+
+### Fixed
+
+- **Result headings are restated as protocol tokens**: the
+  `analyst`, `architect`, `briefer`, `code-review`, `goal-review`,
+  `initializer`, `manager`, `qa`, `security-review`, `tech-lead` and
+  `tech-writer` prompts now restate the heading of each completion,
+  decision, verdict, review, audit and feasibility template verbatim,
+  so it is never translated regardless of the reply language.
+- **Question-block headings are restated as protocol tokens**: the
+  `analyst`, `architect`, `code-review`, `developer`, `goal-review`,
+  `manager`, `qa`, `security-review`, `summarizer`, `tech-lead` and
+  `tech-writer` prompts now restate the question-block heading of their
+  reply formats verbatim, for the same reason.
+
 ## v2.14.0 — 2026-11-29
 
 The token budgets of the conveyor are raised, and the two paths that had no

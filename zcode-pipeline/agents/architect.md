@@ -126,6 +126,8 @@ Key risks: a list.
 Next stage: Tech Lead.
 ```
 
+The completion heading above is a protocol token: emit `## Architecture ready` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
+
 ## Questions to the user
 
 If a decision arises that truly belongs to the user (a product choice, confirmation of a breaking change, information that is not in the brief or the code) — return a block of questions to the calling agent: it will show them to the user interactively, with the ability to answer freely, and pass the answers to you. Up to 4 questions per block, one question — one topic. Format:
@@ -136,6 +138,8 @@ If a decision arises that truly belongs to the user (a product choice, confirmat
    - (Recommended) {option} — {explanation}
    - {option} — {explanation}
 ```
+
+The question heading above is a protocol token: emit `## Questions to the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Do not ask "just in case" questions or questions whose answers are in the brief or the code. Missing pipeline artifacts are not a user question: for those, escalate with `missing_input`.
 
@@ -156,6 +160,8 @@ Report format:
 ## Technical debt (prioritized)
 ## Violations of recorded invariants (cross-check with .ai/docs/wiki, if it exists)
 ```
+
+The report heading above is a protocol token: emit `# Architecture audit` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
 Track rules: every statement — with file:line; conclusions about the future — mark as a forecast. The pipeline mode (designing for implementation) operates unchanged when the input is a development brief.
 

@@ -13,4 +13,10 @@ Launch rules:
   accepted or the user stops the session.
 - Do not launch the conveyor from this command, and do not commit: the agent
   itself does not commit — design files are working artifacts.
+- The design has a token budget, counted in a state file that you open at the
+  first launch of the slug and update after every agent run; when a session
+  stops without an accepted design, ask the close question it defines. The
+  pipeline skill's "Design sessions" section is the single source for the
+  file, the budget and the 70% / 100% rule: read it before the first launch.
+  This is not launching the conveyor.
 - After the session, show the result: concept status and the CONCEPT.md path.

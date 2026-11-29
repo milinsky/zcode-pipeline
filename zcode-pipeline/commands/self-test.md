@@ -2,7 +2,7 @@
 description: Full conveyor regression test — 17 contract probes for all agents in a sandbox (evals)
 ---
 
-Run the full conveyor regression test (agents — by their actual registry names). Sandbox `.ai/sandbox/selftest-{date}/`, delete it after the run; report to `.ai/self-test-{date}-{HH}-{MM}.md` (time-suffixed: same-day reruns must not overwrite each other). Benchmark spend for the whole run ≈1.5M tokens — record the actual figure in the report.
+Run the full conveyor regression test (agents — by their actual registry names). Sandbox `.ai/sandbox/selftest-{date}/`, delete it after the run; report to `.ai/self-test-{date}-{HH}-{MM}.md` (time-suffixed: same-day reruns must not overwrite each other). Benchmark spend for the whole run ≈4M tokens — record the actual figure in the report.
 
 ## Preparation
 

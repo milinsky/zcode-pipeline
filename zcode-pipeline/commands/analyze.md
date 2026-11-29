@@ -11,3 +11,5 @@ Run the conveyor's analysis track (not the development track):
 5. Show me the report summary and the bridge (“which findings are ready to become an epic”); with my consent — launch the normal development conveyor for the chosen finding (from the Briefer, `Track: development`).
 
 Call the experts by their actual session registry names (a plugin prefix is possible). QA, the Manager, and review loops do not participate in the analysis track.
+
+The run has a token budget, counted in a state file that you open and close yourself — the agents never write it. The pipeline skill's "Analysis track" section is the single source for the file, the budget and the 70% / 100% rule: read it before the first launch.

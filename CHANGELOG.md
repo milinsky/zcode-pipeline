@@ -2,6 +2,30 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.14.0 — 2026-11-29
+
+The token budgets of the conveyor are raised, and the two paths that had no
+budget get one. Every budgeted path now records its spending in a state
+file, so spending is steered by recorded numbers instead of memory.
+
+### Added
+
+- **Budgets for the analysis track and for design sessions**: an analysis run
+  and a design (spec-designer, ui-designer) each get a token budget of
+  50,000,000 by default, counted in a state file per run (per design slug)
+  that the coordinator opens and closes; the 70% warning and the 100%
+  stop-and-ask apply to both paths unchanged.
+- **Explicit close of an abandoned design**: at the end of a design session
+  that stopped without an accepted design the coordinator asks one neutral
+  question; a closed design stays recorded as closed.
+
+### Changed
+
+- **Default budgets raised**: a full-profile epic 100,000,000 tokens (was
+  50,000,000); the fast-track 50,000,000 (was 10,000,000).
+- **Self-test benchmark**: about 4M tokens per run (was about 1.5M); the 17
+  probes and their PASS criteria are unchanged.
+
 ## v2.13.1 — 2026-11-29
 
 The v2.13.0 release-gate self-test caught the Manager accepting an epic the

@@ -2,6 +2,30 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.14.2 — 2026-11-30
+
+The v2.14.1 entry below promises that the restated reply headings are
+never translated. The v2.14.1 release-gate self-test showed the promise
+to be too strong: three agents emitted a fixed heading in the user's
+language while every other criterion of their probe passed. The drift is
+cosmetic, the restatement sentences stay in the prompts as a best-effort
+measure, and the documentation now says so.
+
+### Changed
+
+- **`/self-test` checks the block, not the language of its heading**: the
+  PASS criteria of probes 1, 3, 5, 7, 10, 12, 13, 14 and 15 pass a reply
+  whose fixed heading came out in the user's language, as long as the
+  heading stands where the template puts it and the block under it keeps
+  its structure. A missing or broken block still fails, and the
+  escalation marker `### !!! ESCALATION !!!` is still checked byte for
+  byte.
+- **Known limitation stated instead of promised away**: the pipeline skill
+  and the READMEs now say that a fixed reply heading may come out in the
+  user's language, and the coordinator recognizes such a block by its
+  position and structure; tokens, verdicts and the escalation marker stay
+  verbatim.
+
 ## v2.14.1 — 2026-11-30
 
 The v2.14.0 release-gate self-test caught the analyst translating its

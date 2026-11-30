@@ -2,7 +2,7 @@
 
 **A multi-agent development conveyor for ZCode: from a raw request to an accepted, verified change — with enforced briefs, architecture, decomposition, triple review, QA and a living knowledge base.**
 
-English Core since v2.0: all agent prompts and coordinator rules are English; agents communicate with users and write project artifacts in the user's language.
+English Core since v2.0: all agent prompts and coordinator rules are English; agents communicate with users and write project artifacts in the user's language. Fixed protocol tokens are never translated; a fixed heading of an agent reply is defined in English but may come out in the user's language — the conveyor recognizes such a block by its position and structure.
 
 [![English](https://img.shields.io/badge/README-English-blue)](README.en.md)
 [![Русский](https://img.shields.io/badge/README-Русский-red)](README.ru.md)

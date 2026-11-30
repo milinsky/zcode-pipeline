@@ -309,6 +309,12 @@ figure in the INDEX, re-output the affected rows before the Developer starts.
 - At most one escalation per task per agent. If it didn't help — status PARTIAL and stop the stage.
 - Product disputes — to the user; technical — to the Tech Lead; architectural contradictions — to the Architect via the Tech Lead.
 
+## Truncated stage result (re-ask once)
+
+- Only the agent's final assistant message reaches you: text emitted next to a tool call — for example, report text written in the same turn as a progress note to the coordinator (`RespondToCoordinator`) — is not delivered, so a long report can arrive without its beginning. Recognize a truncated result by two signs together: the reply does not start with the heading its reply format defines (in any language — a heading in the user's language is not a truncation), and the text begins mid-sentence or with a later section of the template while its first sections are absent. A progress note that reached you before the result is the usual forerunner, not a requirement.
+- Do not judge the stage on a truncated result and do not reconstruct the missing part yourself. Continue the same agent instance once (SendMessage) with one request: the result arrived without its beginning — resend the whole reply as your final assistant message, in one message, with no tool call beside it, changing nothing on disk. The resent reply is the stage result and is judged by the usual criteria. A second truncated delivery — stop and ask the owner: re-run the stage with a fresh instance, or stop with PARTIAL.
+- Ledger: the re-ask is a continuation of the same stage, not a retry — one `STAGE+`/`STAGE-` pair whose `agent_ms`/`tokens` cover both runs (writing rule 2 of the ledger), the note starting with `result truncated once, resent` and then carrying the usual result; after a second truncation the note is `result truncated twice` and the owner's decision is a `PAUSE+ user` / `PAUSE- user` pair; a fresh-instance re-run the owner chooses is a new stage pair with note="retry". The budget rule applies to the re-ask as to any other agent run.
+
 ## Review loops (strict)
 
 - Any findings, including MINOR/NIT/INFO, are returned to the Developer as a full list; skipping non-critical remarks is a gross violation of the process.

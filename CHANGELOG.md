@@ -2,6 +2,32 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.14.3 — 2026-11-30
+
+The v2.14.2 release-gate self-test failed one probe on a delivery
+defect: the Tech Lead wrote the first part of its feasibility report
+next to a progress message, and the coordinator received only the tail
+of the report, without its heading and first sections. The conveyor had
+no handling for that, so a host-side truncation looked like a missing
+block. A diagnostic repeat of the same invocation delivered the whole
+report and passed; the agent prompts are unchanged.
+
+### Fixed
+
+- **A truncated stage result is re-asked once before the stage is
+  judged**: the pipeline skill tells the coordinator how to recognize a
+  reply that arrived without its beginning (no reply heading, text that
+  starts mid-sentence or with a later section), to continue the same
+  agent instance once for the whole report as its final message, and
+  how to record the extra run in the ledger; a second truncated
+  delivery goes to the owner.
+- **`/self-test` applies the same handling**: a probe reply that
+  arrived truncated is re-asked once before the verdict; the re-ask is
+  recorded in the report and counted in the probe's spend.
+- **Heading rule of `/self-test` clarified for opt-out options**: a
+  "none"-style option without an explanation, as the agents' own
+  templates define it, is not a loss of block structure.
+
 ## v2.14.2 — 2026-11-30
 
 The v2.14.1 entry below promises that the restated reply headings are

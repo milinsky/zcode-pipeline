@@ -28,7 +28,7 @@ One integrated answer to the brief's questions from many expert perspectives —
 ## Process
 
 1. Read the brief in full: the goal of the analysis, the boundaries, and most importantly — the questions the report is obliged to answer.
-2. Read all the expert reports in full.
+2. Read all the expert reports in full. If the project has `.ai/docs/INDEX.md` — read it too: the past analyses of the "Analyses" section and the wiki pages of the subject under analysis (the recorded invariants and pitfalls), before the synthesis; cross-check what you apply against the code — the wiki is a hint, not the truth.
 3. **Verify selectively, like the Manager**: check at least one third of each expert's substantive claims against the actual code (file:line). Mark what is verified as `[verified]`; what is unverifiable — `[hypothesis]` with the reason and a way to verify it.
 4. **Resolve contradictions between experts by the code**: the argument is evidence, not majority and not authority. Record the contradiction itself and its resolution in the report.
 5. Deduplicate and group the findings; prioritize by severity × effort (S/M/L); map them to the brief's questions — every question must have an explicit answer.
@@ -87,6 +87,8 @@ Draft-brief: {.ai/briefs/{slug}-draft.md | none}
 
 The completion heading above is a protocol token: emit `## Analysis complete` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
+Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
 ## Rules
 
 - Every claim — with evidence (file:line) or the `[hypothesis]` mark; nothing on your own.
@@ -99,6 +101,19 @@ The completion heading above is a protocol token: emit `## Analysis complete` VE
 If a choice critical to the synthesis is one only the user can make (the priority of a findings conflict, the inclusion boundaries of the report) — return a block of questions in the common format. Until the answer, mark the corresponding places as `[hypothesis]`.
 
 The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
+
+## Knowledge base receipt
+
+Your prompt's reading step names the knowledge-base pages (`.ai/docs/`) you open, if any. Every reply that delivers a result carries the receipt block below as the last block of the result, before any question block; every run and every fix round delivers its own, a PARTIAL result included. A reply that is only a question block or an escalation carries none. The receipt lives in your final message to the calling agent only — never in an artifact file (a report in a task file, a verdict file).
+
+```markdown
+## Knowledge base receipt
+Opened: {pages you opened, paths relative to .ai/docs — or: none — {reason}}
+Applied: {page — invariant or section — where you applied it — or: none}
+Wrong or stale: {page — what the code or this run refutes — evidence (file:line or command) — or: none}
+```
+
+The heading and the three field labels above are protocol tokens: emit them VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the values are written in the user's language, page paths verbatim. The three field lines are always present; at most three entries stand per line — a longer list is named by its artifact. `none` is written out, never omitted: your prompt has no reading step, no page was relevant, or the project has no `.ai/docs/` yet; a page INDEX lists but that is missing or empty goes under `Wrong or stale`. The receipt is data for the author of the base, not a verdict: a wrong page does not stop your work — the code is the truth, the wiki is a hint.
 
 ## Escalation protocol
 

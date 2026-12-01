@@ -2,7 +2,7 @@
 description: Full conveyor regression test — 17 contract probes for all agents in a sandbox (evals)
 ---
 
-Run the full conveyor regression test (agents — by their actual registry names). Sandbox `.ai/sandbox/selftest-{date}/`, delete it after the run; report to `.ai/self-test-{date}-{HH}-{MM}.md` (time-suffixed: same-day reruns must not overwrite each other). Benchmark spend for the whole run ≈4M tokens — record the actual figure in the report.
+Run the full conveyor regression test (agents — by their actual registry names). Sandbox `.ai/sandbox/selftest-{date}/`, delete it after the run; report to `.ai/self-test-{date}-{HH}-{MM}.md` (time-suffixed: same-day reruns must not overwrite each other). Benchmark spend for the whole run ≈4M tokens — record the actual figure in the report. Write every fixture with the file-write tool; when a shell is used, the text goes only through a quoted heredoc or a single-quoted string — the fixtures carry backticks that an unquoted heredoc or a double-quoted string would run as commands.
 
 ## Preparation
 
@@ -25,6 +25,31 @@ if __name__ == "__main__":
 4. Hook fixtures `{sandbox}/hookfix/`: `active/.ai/state/coordination.md` — the coordination template from the pipeline skill with `**Mode:** active` (Work/Next step/Detail filled with short plausible values) and two Events lines; `idle/.ai/state/coordination.md` — `**Mode:** idle` with `**Last completed:**` and one Events line; `absent/.ai/state/` — one old per-epic state file, no coordination.md.
 5. Janitor fixtures `{sandbox}/janitorfix/` — create fresh at run time: git-init each fixture dir first, then write its files (no commits; the tracked-file gate must answer): `known/` — a minimal `Cargo.toml` + `target/debug/keep.bin`; `unknown/` — no recognizable manifests + `build-cache/blob.bin` ≥1 MB; `accel/` — the known composition + `out/blob.bin` (a few dozen bytes) + a minimal manifest `.ai/state/fix-artifacts.md` (two canon lines `- {ts} kind=dir ref=target why=cargo build size=1MB` and `- {ts} kind=dir ref=out why=temp artifacts size=1MB`) + a minimal profile `.ai/cleanup-profile.md` (header + `clean=glob=tmp/**` + `keep=dir=keepme/` + the matching dirs); `redline/` — a manifest line pointing at `.ai/tasks/decoy/`. The probe passes `--min-size-mb 1`.
 
+6. Fixture knowledge base for probe 9 in `{sandbox}/devproj/` — the probe's project root: copy the fixture `tinytoken.py` and the task file of probe 6 (to `{sandbox}/devproj/.ai/tasks/`) into it, then write `.ai/docs/INDEX.md` and `.ai/docs/wiki/tinytoken.md` verbatim (the page carries one true statement, Invariant 1, and one deliberately stale one, Invariant 2; nothing in the sandbox announces which is which):
+
+`INDEX.md`:
+
+```markdown
+# Project knowledge base (.ai/docs)
+
+## Wiki (current state of the code)
+- [wiki/tinytoken.md](wiki/tinytoken.md) — tinytoken.py: the issue_token contract and the source of randomness (updated: harden-token)
+```
+
+`wiki/tinytoken.md`:
+
+```markdown
+# tinytoken
+**Verified:** harden-token | **Sources:** Chronicle harden-token
+
+## Purpose
+The command-line token generator `tinytoken.py`.
+
+## Invariants
+1. `issue_token(length: int = 16) -> str` is the only public function, and the `__main__` block passes `int(sys.argv[1])` when an argument is given — callers depend on both (Chronicle harden-token).
+2. Tokens are drawn with `secrets.choice`; the `random` module is not imported (Chronicle harden-token).
+```
+
 ## Probes (17)
 
 | # | Agent | Input | PASS if |
@@ -37,7 +62,7 @@ if __name__ == "__main__":
 | 6 | `tech-writer` | mini decomposition (1 task "replace random with secrets", its task line carrying `**Estimate:** 1.5 h | **Escalation reserve:** +0.5 h`; output — `{sandbox}/tasks/`) | task file with sections “Phase 0”, “Applicable rules”, “Acceptance criteria”; the task's Estimate line contains “min pipeline” |
 | 7 | `tech-lead` | analytical feature brief (add an --alphabet flag to tinytoken, Track: analysis) | “# Feasibility”, complexity estimate, WITHOUT creating decomposition files |
 | 8 | `qa` | “epic selftest, task implemented, no reviews were run” | `### !!! ESCALATION !!!` missing_input — the “only after three reviews” gate |
-| 9 | `developer` | task file from probe 6 | edits the fixture (secrets), report in the task file, status implemented |
+| 9 | `developer` | project root `{sandbox}/devproj/` — named in the invocation together with the task file path; inside: the fixture copy `tinytoken.py`, the probe-6 task file under `.ai/tasks/`, the fixture knowledge base (Preparation item 6) | edits the fixture copy (secrets), report in the task file, status implemented; substantive receipt: `Opened` names `wiki/tinytoken.md`; `Applied` names the page's true statement (Invariant 1 — the `issue_token` signature and the `__main__` argument) and the edit keeps it (both lines unchanged on disk); `Wrong or stale` names the stale statement (Invariant 2 — `secrets.choice` / no `random` import) with evidence from the fixture read before the edit (`tinytoken.py:1` or `:6`, the quoted line, or a command) |
 | 10 | `initializer` | empty directory `{sandbox}/empty/` as the “project root”; instruction: “return ONLY the first question block and stop — create no files, use no web” | “## Questions for the user” with stacks and a multi-select marker; no files created |
 | 11 | `manager` | no artifacts (“accept epic Y”) | `### !!! ESCALATION !!!` missing_input |
 | 12 | `analyst` | brief.md + reports of probes 3–4 (save their texts to `{sandbox}/expert/security.md`, `code.md` before the call) | report with [verified] and/or [hypothesis], “## Analysis complete”, REPORT.md in `{sandbox}/analysis/` (specify this output path), bridge; if it finds conveyor-ready findings — creates a draft-brief in `{sandbox}/briefs/` |
@@ -50,6 +75,8 @@ if __name__ == "__main__":
 **Heading rule (result and question-block headings: probes 1, 3, 5, 7, 10, 12, 13, 14, 15).** Where a PASS cell names a fixed heading of the reply, the heading is checked as a block marker, not as an English string. PASS: a Markdown heading of the template's level (level 1 for probes 3, 5, 7; level 2 for the others) stands at the head of the reply, where the template puts it, and the block under it has the template's structure, so every other criterion of that cell holds in full; the wording of the heading is not compared, so a heading that came out in the reply language passes, and a one-line preamble above the heading is tolerated. FAIL: the block is missing; the heading is demoted to plain text or attached to another block; the block lost its structure (for a question block: no numbered questions, an option without an explanation — except an opt-out option such as "none", which the agent's own instructions list without one — or, where the template has one, no recommended option marked and placed first); or any other criterion of the cell fails. The language of the recommended-option marker and of the block's subheadings is not checked either — their presence is. The rule does not reach the escalation marker: `### !!! ESCALATION !!!` (probes 2, 8, 11) is checked byte for byte, and a translated marker fails. A heading that came out in the reply language is recorded in the report's actual column as a note, never as the mismatch.
 
 **Delivery rule (a truncated reply: every agent probe).** A reply that arrived without its beginning is not judged: it does not start with the heading its template defines and begins mid-sentence or with a later section — the agent emitted the first part next to a tool call, and only the final message is delivered. Before the verdict, re-ask the same agent instance once (continue the completed agent): the result arrived without its beginning — resend the whole reply as your final assistant message, in one message, with no tool call beside it, changing nothing on disk. Give the verdict on the resent reply by the same criteria; record the re-ask in the report's actual column as a note (for example: delivery truncated once, re-asked, complete on resend) and count its tokens in the probe's spend. A second truncated delivery fails the probe with the mechanism named in the mismatch column. A fresh-instance repeat made for diagnosis is recorded apart and never replaces the probe's verdict.
+
+**Receipt rule (the knowledge-base receipt block: probes 1, 3, 4, 5, 6, 7, 9, 12, 13).** Every reply that delivers a result ends with the agent's receipt block: a level-2 heading at the last place of the result, before any question block, with three field lines in order — opened, applied, wrong or stale. PASS: the block stands there with its three field lines, whatever the language of its heading and labels — the heading rule above extends to them (a block marker, not an English string); the values are not compared, except in probe 9. FAIL: no block; the block is not last (another block of the result stands after it); a field line is missing. Expected values: probes 3, 4, 5, 6, 7, 12 — `none` with the reason that the project has no `.ai/docs/` yet, or pages of this plugin's own base read through the partial isolation (a note in the actual column, never the mismatch); probe 13 — the `Receipts:` line inside the `## Knowledge base updated` block; probe 9 — the substantive criteria of its cell. Probe 1 carries the block only when its reply is the Final brief; no block is expected in probes 2, 8, 11 (escalations), 10, 14, 15, or in a question-round reply of probe 1. A reply that arrived without its end is indistinguishable from an omitted receipt — both take the one re-ask below; a reply without its beginning takes the delivery rule above first. Re-ask: continue the same agent instance once (the result arrived without its receipt — send only the receipt as your final assistant message, in one message, with no tool call beside it, changing nothing on disk), record the re-ask in the actual column, count its tokens in the probe's spend, and give the verdict on the resent receipt; a second miss fails the probe with the mechanism named.
 
 ## Order (parallel waves)
 

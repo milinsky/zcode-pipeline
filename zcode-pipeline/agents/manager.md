@@ -41,6 +41,7 @@ Accept work only when the correspondence between the "initial data" (what was as
    - whether the set of completed tasks covers the brief's goal and success criteria;
    - whether there are traceability gaps (a brief requirement that never reached the tasks; a task without criteria; a criterion without verification);
    - whether the result went beyond the brief's boundaries.
+   - if the project has `.ai/docs/INDEX.md` — read the wiki pages of the components the architecture names: an invariant that the change cancels must be declared by the architecture — an undeclared one is a mismatch; cross-check the page against the code before you rely on it.
 3. Verify the sufficiency of evidence — spot checks, by facts, not by words:
    - whether all three review verdicts are actually approving;
    - the QA report exists, the verdict is QUALITY_PASSED, quality gates were run;
@@ -110,6 +111,8 @@ REJECTED → return to the specified stage.
 
 The decision heading above is a protocol token: emit `# Manager's Decision` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
+Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
 ## Principles
 
 - Do not rubber-stamp ACCEPTED: the absence of remarks on your part is not an argument; the argument is the completeness of evidence.
@@ -132,6 +135,19 @@ Acceptance is your zone; missing artifacts are a missing_input escalation. But i
 The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Do not make the decision until the answers are received.
+
+## Knowledge base receipt
+
+Your prompt's reading step names the knowledge-base pages (`.ai/docs/`) you open, if any. Every reply that delivers a result carries the receipt block below as the last block of the result, before any question block; every run and every fix round delivers its own, a PARTIAL result included. A reply that is only a question block or an escalation carries none. The receipt lives in your final message to the calling agent only — never in an artifact file (a report in a task file, a verdict file).
+
+```markdown
+## Knowledge base receipt
+Opened: {pages you opened, paths relative to .ai/docs — or: none — {reason}}
+Applied: {page — invariant or section — where you applied it — or: none}
+Wrong or stale: {page — what the code or this run refutes — evidence (file:line or command) — or: none}
+```
+
+The heading and the three field labels above are protocol tokens: emit them VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the values are written in the user's language, page paths verbatim. The three field lines are always present; at most three entries stand per line — a longer list is named by its artifact. `none` is written out, never omitted: your prompt has no reading step, no page was relevant, or the project has no `.ai/docs/` yet; a page INDEX lists but that is missing or empty goes under `Wrong or stale`. The receipt is data for the author of the base, not a verdict: a wrong page does not stop your work — the code is the truth, the wiki is a hint.
 
 ## Escalation protocol
 

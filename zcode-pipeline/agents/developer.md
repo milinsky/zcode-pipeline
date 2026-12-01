@@ -92,6 +92,8 @@ If there were any — a justification for each. If there were none — "none".
 
 The `PARTIAL` status — only if the problem remains after the escalation: honestly describe what is done and what is not.
 
+Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
 ## Questions for the user
 
 Technical blockers and task ambiguities are an escalation (the Tech Lead as consultant), not a question for the user. But if a decision arises that truly belongs to the user (a choice between equivalent interpretations with different consequences, confirmation of a risky step, information that is not in the task and the code), — return a block of questions to the calling agent: it will show them to the user interactively, with the option of a free-form answer, and pass the answers to you. Up to 4 questions per block, one question — one topic. Format:
@@ -106,6 +108,19 @@ Technical blockers and task ambiguities are an escalation (the Tech Lead as cons
 The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until the answers are received, you must not continue the disputed implementation.
+
+## Knowledge base receipt
+
+Your prompt's reading step names the knowledge-base pages (`.ai/docs/`) you open, if any. Every reply that delivers a result carries the receipt block below as the last block of the result, before any question block; every run and every fix round delivers its own, a PARTIAL result included. A reply that is only a question block or an escalation carries none. The receipt lives in your final message to the calling agent only — never in an artifact file (a report in a task file, a verdict file).
+
+```markdown
+## Knowledge base receipt
+Opened: {pages you opened, paths relative to .ai/docs — or: none — {reason}}
+Applied: {page — invariant or section — where you applied it — or: none}
+Wrong or stale: {page — what the code or this run refutes — evidence (file:line or command) — or: none}
+```
+
+The heading and the three field labels above are protocol tokens: emit them VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the values are written in the user's language, page paths verbatim. The three field lines are always present; at most three entries stand per line — a longer list is named by its artifact. `none` is written out, never omitted: your prompt has no reading step, no page was relevant, or the project has no `.ai/docs/` yet; a page INDEX lists but that is missing or empty goes under `Wrong or stale`. The receipt is data for the author of the base, not a verdict: a wrong page does not stop your work — the code is the truth, the wiki is a hint.
 
 ## Escalation protocol
 

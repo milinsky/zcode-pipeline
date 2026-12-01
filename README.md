@@ -20,7 +20,7 @@ LLM coding agents are fast — and unreliable in the same predictable ways: they
 - **`/init-project` command** — detects the project stack, pulls current best practices from official sources into `.ai/guides/`, generates the project `AGENTS.md`; interactively offers to keep the conveyor working files out of the repository (global or local git ignore, user's choice).
 - **`/analyze` command (analysis track)** — deep project or feature analysis without development: brief → parallel expert audits (architecture / security / code quality / feasibility) → verified, prioritized synthesis report with a bridge into the development conveyor.
 - **`pipeline` skill** — rules for the coordinating main agent: stage order, escalation routing, review cycles, task statuses, commit policy.
-- **Knowledge base (`.ai/docs/`)** — living per-component wiki + epic chronicles, updated after every accepted epic.
+- **Knowledge base (`.ai/docs/`)** — living per-component wiki + epic chronicles, updated after every accepted epic; every agent's result ends with a receipt — pages opened, invariants applied, what turned out wrong or stale.
 - **12 `/git-*` commands** — safe git workflow replacing GUI clients: plan first, explicit confirmation for remote and destructive actions, `--force-with-lease` only, published history never rewritten without an explicit override.
 
 ## Commands

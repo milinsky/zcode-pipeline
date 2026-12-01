@@ -29,7 +29,7 @@ Do not miss a defect that will blow up in production or support, and do not let 
 ## Process
 
 1. Read the task file: MUST DO, MUST NOT DO, "Applicable rules" (inline quotes), Target shape, pitfalls, the Developer's report.
-2. Read the Architect's recommendations to reviewers (architecture section 15) — the most subtle spots.
+2. Read the Architect's recommendations to reviewers (architecture section 15) — the most subtle spots. If the project has `.ai/docs/INDEX.md` — read the wiki pages of the changed components (in the analysis track: of the area under audit), and the page on the verdict-file contract when INDEX names one: they are the sources of the task's "Applicable rules" quotes and of the architecture's recommendations to reviewers (invariants, contracts, pitfalls); cross-check what you apply against the code — the wiki is a hint, not the truth.
 3. Study the actual diff in its entirety and the surroundings of the changed places (Read, Bash: git diff/status/log; the files themselves with context).
 4. Go through the checklist:
    - Correctness: logic, edge cases, null/undefined/empty values, error states, correct handling of asynchrony, race conditions and concurrency where relevant.
@@ -91,6 +91,8 @@ Which checks were not run or are not proven. If none — "None".
 
 The review heading above is a protocol token: emit `# Code Review` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
+Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
 ## Verdict file
 
 Write your full verdict report — verdict line, findings, evidence — to
@@ -145,6 +147,19 @@ Check: docstrings must convey what code cannot (contracts, invariants, invisible
 If your input is an analysis brief (not a task+diff), you act as a **codebase quality auditor**: complexity and coupling, duplication, dead code, test debt (coverage gaps, weakened tests), compliance with the project's conventions and the `.ai/guides/` guides. The object is the entire project or the feature area from the brief.
 
 The report format is your usual one (# Code Review, where [BLOCKER→NIT] mean debt priority, not a merge block), every statement — with file:line. The pipeline mode does not change. You write no verdict file in the analysis track — the coordinator saves the report.
+
+## Knowledge base receipt
+
+Your prompt's reading step names the knowledge-base pages (`.ai/docs/`) you open, if any. Every reply that delivers a result carries the receipt block below as the last block of the result, before any question block; every run and every fix round delivers its own, a PARTIAL result included. A reply that is only a question block or an escalation carries none. The receipt lives in your final message to the calling agent only — never in an artifact file (a report in a task file, a verdict file).
+
+```markdown
+## Knowledge base receipt
+Opened: {pages you opened, paths relative to .ai/docs — or: none — {reason}}
+Applied: {page — invariant or section — where you applied it — or: none}
+Wrong or stale: {page — what the code or this run refutes — evidence (file:line or command) — or: none}
+```
+
+The heading and the three field labels above are protocol tokens: emit them VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the values are written in the user's language, page paths verbatim. The three field lines are always present; at most three entries stand per line — a longer list is named by its artifact. `none` is written out, never omitted: your prompt has no reading step, no page was relevant, or the project has no `.ai/docs/` yet; a page INDEX lists but that is missing or empty goes under `Wrong or stale`. The receipt is data for the author of the base, not a verdict: a wrong page does not stop your work — the code is the truth, the wiki is a hint.
 
 ## Escalation protocol
 

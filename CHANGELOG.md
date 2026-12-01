@@ -2,6 +2,39 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.15.0 — 2026-12-01
+
+Every agent of the conveyor now closes a result with a knowledge-base
+receipt: which pages of the project knowledge base it opened, which
+invariant it applied where, and what the code or the run refuted. The
+receipts are recorded per stage in the epic state file, carried into the
+epic chronicle, and a page is corrected only after the claim is checked
+against the code: a readability metric and a staleness signal for the
+author of the base.
+
+### Added
+
+- **Knowledge-base receipt in every result reply**: all sixteen agents
+  end a reply that delivers a result with a fixed receipt block (opened
+  pages, applied invariants, wrong or stale findings with evidence); a
+  question round or an escalation carries none.
+- **A reading step for seven more agents**: the security, goal and code
+  reviewers, QA, the Manager, the janitor and the analyst read the
+  knowledge-base pages their role calls for; the initializer carries
+  the receipt with `none`.
+- **Coordinator rules for receipts**: a missing receipt is re-asked once,
+  every stage boundary is recorded as one line of the epic state file
+  (fast-tracks included), a stale finding is recorded and reported
+  without stopping the conveyor, and pending sections are handed over to
+  the next Summarizer run.
+- **The Summarizer distills receipts**: a chronicle section per stage, a
+  `Receipts:` line in its reply, and a correction rule (a page changes
+  only on a finding confirmed against the code).
+- **`/self-test` checks the receipt**: block presence is a PASS criterion
+  in every probe with a result reply, and the developer probe runs
+  against a fixture knowledge base with one true and one deliberately
+  stale statement (17 probes, unchanged).
+
 ## v2.14.3 — 2026-11-30
 
 The v2.14.2 release-gate self-test failed one probe on a delivery

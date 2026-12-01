@@ -58,7 +58,8 @@ AGENT_CHECKS = {
     "janitor": ["zcode-pipeline/scripts/cleanup_scan.py", "zcode-pipeline.project=",
                 "only after the owner's explicit confirmation", "never delete"],
 }
-REQUIRED_ALL = ["## Gross violations", "### !!! ESCALATION !!!", "system prompts are English"]
+REQUIRED_ALL = ["## Gross violations", "### !!! ESCALATION !!!", "system prompts are English",
+                "## Knowledge base receipt"]
 
 AGENT_MODEL_INHERIT = "inherit"
 

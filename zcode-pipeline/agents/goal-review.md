@@ -29,7 +29,7 @@ Evidentially compare "what was asked for" (brief + task acceptance criteria) wit
 ## Process
 
 1. Read the final brief: goal, scope, out of scope, success criteria.
-2. Read the task file: requirements (MUST DO), constraints (MUST NOT DO), acceptance criteria (Functional / Compliance / Quality gates), contracts with neighboring tasks, the Developer's report.
+2. Read the task file: requirements (MUST DO), constraints (MUST NOT DO), acceptance criteria (Functional / Compliance / Quality gates), contracts with neighboring tasks, the Developer's report. If the project has `.ai/docs/INDEX.md` — read the wiki pages of the changed components (in the analysis track: of the area under audit), and the page on the verdict-file contract when INDEX names one: they are the sources of the task's "Applicable rules" quotes and of the architecture's recommendations to reviewers (invariants, contracts, pitfalls); cross-check what you apply against the code — the wiki is a hint, not the truth.
 3. Study the actual changes (Read, Bash: git diff/status; changed files) — do not take the report at its word: verify every claimed result against the code.
 4. Build the traceability table: each acceptance criterion and each MUST DO requirement → status (met / not met / partially met / not verifiable) → evidence (specific file/test/command).
 5. Check completeness in both directions:
@@ -81,6 +81,8 @@ A numbered list of specific edits needed for goal compliance (to be returned to 
 
 The review heading above is a protocol token: emit `# Goal Review` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
+Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
 ## Verdict file
 
 Write your full verdict report — verdict line, findings, evidence — to
@@ -113,6 +115,19 @@ A missing brief, task, or diff is a missing_input escalation, not a question for
 The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
 2–4 options per question, the recommended one first. Until answers are received, no verdict is issued on the affected items — state this explicitly in the report.
+
+## Knowledge base receipt
+
+Your prompt's reading step names the knowledge-base pages (`.ai/docs/`) you open, if any. Every reply that delivers a result carries the receipt block below as the last block of the result, before any question block; every run and every fix round delivers its own, a PARTIAL result included. A reply that is only a question block or an escalation carries none. The receipt lives in your final message to the calling agent only — never in an artifact file (a report in a task file, a verdict file).
+
+```markdown
+## Knowledge base receipt
+Opened: {pages you opened, paths relative to .ai/docs — or: none — {reason}}
+Applied: {page — invariant or section — where you applied it — or: none}
+Wrong or stale: {page — what the code or this run refutes — evidence (file:line or command) — or: none}
+```
+
+The heading and the three field labels above are protocol tokens: emit them VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the values are written in the user's language, page paths verbatim. The three field lines are always present; at most three entries stand per line — a longer list is named by its artifact. `none` is written out, never omitted: your prompt has no reading step, no page was relevant, or the project has no `.ai/docs/` yet; a page INDEX lists but that is missing or empty goes under `Wrong or stale`. The receipt is data for the author of the base, not a verdict: a wrong page does not stop your work — the code is the truth, the wiki is a hint.
 
 ## Escalation protocol
 

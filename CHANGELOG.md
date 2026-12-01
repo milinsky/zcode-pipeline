@@ -2,6 +2,17 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.16.0 — 2026-12-02
+
+### Changed
+- The initializer now writes the guides and the "Project commands"
+  section of `AGENTS.md` without the numbers a command can produce
+  (counts of tests, files, agents and probes; line numbers): it writes
+  the command and a number-free criterion instead (the exit code and the
+  stable part of its output line). Versions, limits, dates and
+  identifiers stay numbers. Existing projects: re-run `/init-project`
+  to regenerate them.
+
 ## v2.15.0 — 2026-12-01
 
 Every agent of the conveyor now closes a result with a knowledge-base

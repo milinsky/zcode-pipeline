@@ -289,6 +289,8 @@ If .ai/docs/INDEX.md exists — the conveyor knowledge base (wiki + chronicles).
 {detected/recommended: tests, linter, build}
 ```
 
+Number-free documents (the guides of the previous step and this file, on a first init and on a re-init): Never write as a number what a command can produce about the current project — counts of tests, files, agents, probes; line numbers. Write the command and a number-free criterion instead: the exit code and the stable part of its output line (the counter replaced by `*` or left out). Versions, limits, dates and identifiers are written as numbers.
+
 Merge rules:
 - A new AGENTS.md — create it in full (base rules per the source logic: file or embedded).
 - An existing AGENTS.md without the `<!-- init:` marker — do not overwrite it: append your sections at the end and warn in the response that third-party content has been preserved.

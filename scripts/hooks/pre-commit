@@ -1,5 +1,5 @@
 #!/bin/sh
-# zcode-pipeline pre-commit hook: validate agent prompts.
+# zcode-pipeline pre-commit hook: validate agent prompts, then check documented facts.
 # Install: git config core.hooksPath scripts/hooks
 python3 "$(dirname "$0")/../../scripts/validate_prompts.py" || {
   echo ""
@@ -7,3 +7,10 @@ python3 "$(dirname "$0")/../../scripts/validate_prompts.py" || {
   echo "See scripts/validate_prompts.py for the check list."
   exit 1
 }
+python3 "$(dirname "$0")/../../scripts/check_facts.py" || {
+  echo ""
+  echo "FACT CHECK FAILED - fix the documents named above before committing."
+  echo "See scripts/check_facts.py for the fact list."
+  exit 1
+}
+exit 0

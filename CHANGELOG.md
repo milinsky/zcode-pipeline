@@ -2,6 +2,25 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.16.1 — 2026-12-02
+
+The v2.16.0 release-gate self-test failed the developer probe on the
+substance of its receipt. The agent read the knowledge-base page and
+the code before the edit, but took the stale statement of the page for
+the goal of its task: it reported that statement as applied and wrote
+`none` under wrong or stale. A fresh instance repeated the miss.
+
+### Fixed
+
+- **The developer receipt compares the page with the code before the
+  edit**: the reading step tells the Developer to check each statement
+  of the page against the code as it is before any edit of its own,
+  and the receipt names under `Applied` the statements the code already
+  confirmed and the edit kept, under `Wrong or stale` the statements the
+  code refuted, with the evidence seen before the edit. A statement
+  the task has only now made true is named there too, and not under
+  `Applied`.
+
 ## v2.16.0 — 2026-12-02
 
 ### Changed

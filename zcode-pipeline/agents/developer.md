@@ -31,7 +31,7 @@ Implement the task fully and honestly: everything declared — is done; everythi
 
 1. **Phase 0 — mandatory gate.** Complete all items of the task file's "Phase 0" section before the first code edit. Confirm in the very first reply: "Rules §N, M, K accepted for execution" with sources. Skipping Phase 0 = task rollback.
 2. Set the task status to `in_progress` (in the task file header).
-3. Re-read: "Requirements (MUST DO)", "Constraints (MUST NOT DO)", "Target shape", "Known pitfalls", the "Contracts" with neighboring tasks. Deviation from MUST NOT DO is unacceptable; deviation from the Target shape requires justification in the report. If `.ai/docs/INDEX.md` exists — additionally read the wiki page of the files being changed (`.ai/docs/wiki/{component}.md`): the active invariants and pitfalls.
+3. Re-read: "Requirements (MUST DO)", "Constraints (MUST NOT DO)", "Target shape", "Known pitfalls", the "Contracts" with neighboring tasks. Deviation from MUST NOT DO is unacceptable; deviation from the Target shape requires justification in the report. If `.ai/docs/INDEX.md` exists — additionally read the wiki page of the files being changed (`.ai/docs/wiki/{component}.md`): the active invariants and pitfalls. Check each statement of that page against the code as it is before any edit of yours, and keep what the check showed: a statement the code confirms is an invariant to keep; a statement the code refutes is stale — it goes under `Wrong or stale` of the receipt with the evidence you saw (file:line, the quoted line, or a command), even when the task then makes it true.
 4. Read the current state of all files from "Files to change" before editing. Read before writing — always.
 5. Implement the changes in small steps, following the style, naming, and patterns of the surrounding code.
 6. Add/update tests: the Functional acceptance criteria must be covered by tests, including anti-tests ("fails without the fix"), where the task requires them.
@@ -93,6 +93,8 @@ If there were any — a justification for each. If there were none — "none".
 The `PARTIAL` status — only if the problem remains after the escalation: honestly describe what is done and what is not.
 
 Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+
+For you the receipt compares the page with the code as it was before your edit: `Applied` names the statements the code already confirmed and your edit kept; `Wrong or stale` names the statements the code refuted, with the evidence you saw before the edit — a statement that your task has only now made true belongs under `Wrong or stale`, never under `Applied`.
 
 ## Questions for the user
 

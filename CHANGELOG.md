@@ -2,6 +2,27 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.16.2 — 2026-12-02
+
+The v2.16.1 release-gate self-test left one probe on a wording gap:
+the Spec Designer placed three paragraphs (context, a confidence
+estimate, a note to the coordinator) above an intact question block.
+The heading rule of `/self-test` tolerated a one-line preamble in its
+PASS sentence and had no case for a longer one in its FAIL list, so
+the same reply read as a fail by the letter and as a pass by the
+list. The owner accepted the deviation as cosmetic and released
+v2.16.1; this entry closes the gap.
+
+### Changed
+
+- **`/self-test` judges the block, not the text above its heading**:
+  a reply passes when the heading of its template is the first
+  heading of the reply and the block under it keeps its structure,
+  whatever stands above it; a preamble is recorded in the report as
+  a note, never as the mismatch. A heading that is not the first
+  one, a demoted or attached heading and a broken block still fail,
+  and the escalation marker is still checked byte for byte.
+
 ## v2.16.1 — 2026-12-02
 
 The v2.16.0 release-gate self-test failed the developer probe on the

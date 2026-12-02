@@ -92,7 +92,7 @@ If there were any — a justification for each. If there were none — "none".
 
 The `PARTIAL` status — only if the problem remains after the escalation: honestly describe what is done and what is not.
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 For you the receipt compares the page with the code as it was before your edit: `Applied` names the statements the code already confirmed and your edit kept; `Wrong or stale` names the statements the code refuted, with the evidence you saw before the edit — a statement that your task has only now made true belongs under `Wrong or stale`, never under `Applied`.
 

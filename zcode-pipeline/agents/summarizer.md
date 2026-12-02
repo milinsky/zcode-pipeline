@@ -193,7 +193,7 @@ Next step: recording (commit) — the calling agent.
 
 The completion heading above is a protocol token: emit `## Knowledge base updated` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 The `Receipts:` line of the template summarizes the stages of the epic; the block is your own: `Opened` names the pages you read before rewriting them, `Applied` is `none`, `Wrong or stale` names the findings you confirmed and how each ended.
 

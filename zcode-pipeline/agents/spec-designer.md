@@ -120,7 +120,7 @@ Open questions: {list | none}
 Next: {what remains | design accepted — the user may start the conveyor; the Briefer reads .ai/designs/ itself}
 ```
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 A round that carries a question block ends with the session summary and then the receipt — the last block of that message.
 

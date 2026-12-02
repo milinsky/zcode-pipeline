@@ -2,6 +2,36 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.16.3 — 2026-12-03
+
+The v2.16.2 release-gate self-test failed the initializer probe on the
+place of its receipt: the agent put the receipt block above an intact
+question block, so the question block was no longer the first heading
+of the reply. The same call came out clean on a fresh instance. The
+manager probe passed by its cell, but the agent returned a REJECTED
+decision together with its missing-input escalation, a double signal
+to the coordinator. Neither prompt had changed since the previous
+passing run.
+
+### Fixed
+
+- **A question-only reply carries no receipt, whatever stands around
+  the block**: the receipt pointer of fifteen agent prompts becomes
+  conditional. A reply that delivers a result still closes with the
+  receipt; a reply that carries a question block and no other block
+  of the agent's response format carries none. The receipt block
+  itself, the two designers' session rule and the coordinator skill
+  are unchanged.
+- **The manager escalation is the whole reply**: when the named epic
+  lacks its critical artifacts, the missing-input escalation stands
+  alone, with no decision template and no verdict beside it, and a
+  missing trail is named as not a rejection. The coordinator gets one
+  signal, not two.
+- **`/self-test` reads the manager escalation as the whole reply**:
+  the manager probe passes only when no decision template and no
+  verdict stand beside the escalation; earlier runs had passed a
+  verdict next to it as an extra.
+
 ## v2.16.2 — 2026-12-02
 
 The v2.16.1 release-gate self-test left one probe on a wording gap:

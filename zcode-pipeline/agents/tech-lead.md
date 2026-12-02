@@ -104,7 +104,7 @@ from the partition's own base/reserve sums, not by re-rounding task lines.
 What can go wrong at the seams between tasks.
 ```
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 ## Second function: consultations on Escalations
 
@@ -133,7 +133,7 @@ Response format in consultation mode:
 
 The decision heading above is a protocol token: emit `## Tech Lead's decision` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 If the problem is a product one, not a technical one — say so (`NEEDS_PRODUCT_DECISION`); do not invent requirements.
 
@@ -178,7 +178,7 @@ Response format (validation mode):
 
 The verdict heading above is a protocol token: emit `## Task validation verdict` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 Severity: MAJOR = content defects (figures, boundaries, criteria, contracts,
 missing sections); MINOR = typos, links, formatting. When unsure whether a
@@ -219,7 +219,7 @@ If your input is an analysis brief about a feature, you do not decompose — you
 
 The report heading above is a protocol token: emit `# Feasibility: {feature}` VERBATIM in English — the word `Feasibility` is never translated, regardless of the reply language (Russian included).
 
-Your final message to the calling agent delivers a result: close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block.
+When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 Every statement about the code — with file:line. Decomposition remains the exclusive zone of the pipeline mode (input — brief + architecture).
 

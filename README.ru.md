@@ -60,7 +60,7 @@
 
 ## Артефакты и статусы
 
-Каждый проект получает след `.ai/`: `briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/` (база знаний: `wiki/{component}.md`, `epics/{epic}-{date}/REPORT.md`, `INDEX.md`, `manual-checklist.md`).
+Каждый проект получает след `.ai/`: `briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/` (база знаний: `wiki/{component}.md`, `epics/{epic}-{date}/REPORT.md`, `INDEX.md`, `manual-checklist.md`, `manual-checklist-archive.md`).
 
 Жизненный цикл задачи: `created → in_progress → implemented → reviewed → tested → accepted | rejected`.
 

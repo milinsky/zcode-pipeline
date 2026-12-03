@@ -60,7 +60,7 @@ Initializer → Briefer → Architect → Tech Lead → Tech Writer → Develope
 
 ## Artifacts and statuses
 
-Every project gets a `.ai/` trail: `briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/` (knowledge base: `wiki/{component}.md`, `epics/{epic}-{date}/REPORT.md`, `INDEX.md`, `manual-checklist.md`).
+Every project gets a `.ai/` trail: `briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/` (knowledge base: `wiki/{component}.md`, `epics/{epic}-{date}/REPORT.md`, `INDEX.md`, `manual-checklist.md`, `manual-checklist-archive.md`).
 
 Task lifecycle: `created → in_progress → implemented → reviewed → tested → accepted | rejected`.
 

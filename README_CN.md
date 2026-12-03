@@ -60,7 +60,7 @@
 
 ## 产物与状态
 
-每个项目都会留下 `.ai/` 轨迹：`briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/`（知识库：`wiki/{component}.md`、`epics/{epic}-{date}/REPORT.md`、`INDEX.md`、`manual-checklist.md`）。
+每个项目都会留下 `.ai/` 轨迹：`briefs/ · architecture/ · decomposition/ · tasks/{epic}/ (+INDEX.md) · reviews/ · qa/ · designs/ · guides/ · docs/`（知识库：`wiki/{component}.md`、`epics/{epic}-{date}/REPORT.md`、`INDEX.md`、`manual-checklist.md`、`manual-checklist-archive.md`）。
 
 任务生命周期：`created → in_progress → implemented → reviewed → tested → accepted | rejected`。
 

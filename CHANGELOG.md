@@ -2,6 +2,47 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.17.0 — 2026-12-04
+
+The project knowledge base grew faster than the conveyor could read it:
+the index gained a line per epic chronicle, the manual checklist carried
+items with no date and no closing condition, and every release forced a
+second Summarizer pass over the wiki pages. This release gives the base
+a maintenance contract: the index says when to open a page and how large
+it is, the Summarizer rewrites only what an epic touched, and every
+checklist item carries its age and its closing condition.
+
+### Changed
+
+- **INDEX with open triggers and size classes**: every index line that
+  names a page carries an `open:` trigger and a size class (S, M or L);
+  the thresholds and the exact-size command stand once in the legend. A
+  page opened in none of the last three full epics is marked as an
+  archive candidate; the mark is information, never a move.
+- **Three latest chronicles in the index**: the index lists the three
+  latest epic chronicles as full lines and names the earlier ones in a
+  single pointer line; the chronicle directories are never moved.
+- **The Summarizer rewrites only the affected pages**: on acceptance the
+  rewrite set is the pages of the affected components plus the pages a
+  confirmed receipt finding names; every other wiki page stays as it is.
+- **Release-proof wiki pages and index**: a wiki page and the index
+  carry no release state, no line anchors and no values a command
+  prints; a release no longer makes them stale. A post-release pass
+  changes the chronicle, the manual residual of the self-test and the
+  metrics only.
+- **Checklist with a closing condition**: every manual-checklist item
+  carries an appearance date and a verifiable closing condition; closed
+  items move to `manual-checklist-archive.md` with their numbers. An
+  item older than three full epics goes to the owner, at most four per
+  pass, one question per item.
+- **Coordinator rules for the knowledge base**: the archive-candidates
+  line of the Summarizer reply is shown to the owner as information; the
+  checklist question round goes to the owner and leaves its pause in the
+  epic ledger; a migration pass is announced, the base is copied first.
+- **`/self-test` checks the new reply**: probe 13 passes only when every
+  created index line carries an open trigger and a size class and the
+  reply carries an archive-candidates line.
+
 ## v2.16.3 — 2026-12-03
 
 The v2.16.2 release-gate self-test failed the initializer probe on the

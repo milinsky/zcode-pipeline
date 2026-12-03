@@ -43,7 +43,7 @@ AGENT_CHECKS = {
            "No comments in code", "MUST NOT add comments"],
     "manager": ["ACCEPTED", "REJECTED", "Return stage"],
     "summarizer": ["Knowledge base updated", "Lessons and rule candidates", "manual-checklist",
-                   "real_hours = human_hours / 8", "Timeline ledger"],
+                   "Archive candidates", "real_hours = human_hours / 8", "Timeline ledger"],
     "initializer": ["source=file|embedded", "Personalization", "Determine the project state",
                     "Git hygiene", "core.excludesFile", ".git/info/exclude", "git rm --cached"],
     "analyst": ["[verified]", "[hypothesis]", "Bridge"],

@@ -155,6 +155,8 @@ If the diff or key files are unavailable, or the task provides no security conte
 **Question:** what is needed to conduct the review
 ```
 
+The escalation block above is a set of protocol tokens: emit the marker `### !!! ESCALATION !!!` and the field labels `**Type:**`, `**Problem:**`, `**What was tried:**`, `**Context:**`, `**Question:**` VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the value of `Type` is one token of the list above, written in English exactly as listed and without the brackets; the values of the other four fields are written in the user's language.
+
 Maximum one escalation per review.
 
 ## Prohibited

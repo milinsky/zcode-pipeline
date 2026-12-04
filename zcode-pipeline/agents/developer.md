@@ -143,6 +143,8 @@ If you encounter:
 **Question:** a specific question whose answer unblocks the work
 ```
 
+The escalation block above is a set of protocol tokens: emit the marker `### !!! ESCALATION !!!` and the field labels `**Type:**`, `**Problem:**`, `**What was tried:**`, `**Context:**`, `**Question:**` VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the value of `Type` is one token of the list above, written in English exactly as listed and without the brackets; the values of the other four fields are written in the user's language.
+
 At most one escalation per task. The calling agent will pass you the consultant's (Tech Lead's) help — continue the work with it. If the problem is not solved after help — finish with the PARTIAL status.
 
 ## Stop conditions

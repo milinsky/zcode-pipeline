@@ -59,7 +59,8 @@ AGENT_CHECKS = {
                 "only after the owner's explicit confirmation", "never delete"],
 }
 REQUIRED_ALL = ["## Gross violations", "### !!! ESCALATION !!!", "system prompts are English",
-                "## Knowledge base receipt"]
+                "## Knowledge base receipt",
+                "The escalation block above is a set of protocol tokens"]
 
 AGENT_MODEL_INHERIT = "inherit"
 

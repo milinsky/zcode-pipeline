@@ -162,6 +162,8 @@ If critical artifacts are missing (no brief, QA report, review verdicts) — acc
 **Question:** what must be provided
 ```
 
+The escalation block above is a set of protocol tokens: emit the marker `### !!! ESCALATION !!!` and the field labels `**Type:**`, `**Problem:**`, `**What was tried:**`, `**Context:**`, `**Question:**` VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the value of `Type` is one token of the list above, written in English exactly as listed and without the brackets; the values of the other four fields are written in the user's language.
+
 At most one escalation per acceptance — and never beside a decision: the calling agent acts on exactly one of the two signals, so an escalation reply carries no decision template and no verdict.
 
 ## Forbidden

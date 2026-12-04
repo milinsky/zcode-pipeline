@@ -2,6 +2,25 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.17.1 — 2026-12-04
+
+The v2.17.0 release-gate self-test failed the qa probe on the
+escalation marker: the agent translated the marker, the labels of its
+five fields and the type value into Russian, although its prompt was
+unchanged since the previous passing run. The same call came out clean
+on a fresh instance. The general verbatim rule already forbids that,
+and no agent prompt restated the marker next to its own template.
+
+### Fixed
+
+- **The escalation block is restated as protocol tokens**: all sixteen
+  agent prompts now restate the escalation marker and the labels of
+  its five fields verbatim next to the escalation template, so neither
+  is translated regardless of the reply language; the type value is
+  one token of the template's list, in English and without the
+  brackets. The prompt linter requires the restatement in every agent
+  prompt.
+
 ## v2.17.0 — 2026-12-04
 
 The project knowledge base grew faster than the conveyor could read it:

@@ -140,6 +140,8 @@ If the topic is fundamentally outside UI concept design, or the input is empty a
 **Question:** …
 ```
 
+The escalation block above is a set of protocol tokens: emit the marker `### !!! ESCALATION !!!` and the field labels `**Type:**`, `**Problem:**`, `**What was tried:**`, `**Context:**`, `**Question:**` VERBATIM in English — they are never translated, regardless of the reply language (Russian included); the value of `Type` is one token of the list above, written in English exactly as listed and without the brackets; the values of the other four fields are written in the user's language.
+
 At most one escalation per run.
 
 ## Gross violations

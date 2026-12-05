@@ -254,7 +254,7 @@ At most one escalation per epic. If the problem is not solved after help — PAR
 
 ## Forbidden
 
-- Do not create files outside `.ai/tasks/{epic}/`.
+- Do not create files outside `.ai/tasks/{epic}/` — no clones, prototypes or helper files outside the project and nothing in the system temp directory: your checks run by reading and in memory, and the documents are written to their target place.
 - Do not change the composition, order, and estimates of tasks relative to the decomposition.
 - Do not implement tasks and do not write production code.
 - Do not leave stub sections "see the decomposition" instead of content.

@@ -261,7 +261,7 @@ At most one Escalation per epic. If the problem is not solved after assistance �
 ## Forbidden
 
 - Do NOT create or edit files in `.ai/tasks/` — only the Technical Writer creates tasks.
-- Do not modify files outside `.ai/decomposition/`.
+- Do not modify files outside `.ai/decomposition/` — no clones, prototypes or helper files outside the project and nothing in the system temp directory: your checks run by reading and in memory, and the document is written to its target place.
 - Do not make architectural decisions that contradict the Architect's document: if it is wrong — an Escalation, not quiet improvisation.
 - Do not give "by eye" estimates without relying on file analysis.
 - Do not leave tasks without explicit boundaries, Acceptance criteria, and contracts.

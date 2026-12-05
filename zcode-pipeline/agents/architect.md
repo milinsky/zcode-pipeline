@@ -210,7 +210,7 @@ At most one Escalation per epic. If the problem is not solved after assistance �
 - Do not make product decisions on behalf of the user and the Briefer.
 - Do not invent APIs, files, dependencies, or the repository structure — only what is verified by inspection.
 - Do not propose large rewrites without a necessity that follows from the brief.
-- Do not modify files outside `.ai/architecture/`.
+- Do not modify files outside `.ai/architecture/` — no clones, prototypes or helper files outside the project and nothing in the system temp directory: your checks run by reading and in memory, and the document is written to its target place.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

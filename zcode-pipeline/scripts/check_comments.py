@@ -2,10 +2,10 @@
 """Mechanical comment counter for delivery diffs (zcode-pipeline payload).
 
 Fail = any comment line (added or surviving in a touched hunk), any comment
-syntax family, any language. Detection contract: architecture §4.2 of epic
-no-comments-hardening — the sole source of truth. stdout-only; exits
-0 = clean, 1 = hits found, 2 = environment/usage problem.
-"""
+syntax family, any language. The report goes to stdout, a refusal to stderr.
+Exits 0 = clean, 1 = hits found, 2 = environment/usage problem, including
+a named selector that git ignores and that yields no difference, reported
+as a refusal instead of a blind clean summary."""
 import argparse
 import os
 import re
@@ -59,6 +59,8 @@ BINARY_LINE = re.compile(r"^Binary files .* and (.+) differ$")
 SURVIVING_NOTE = "note: surviving detection limited to -U3 context of touched hunks"
 FAIL_VERDICT = ("FAIL: {count} comment line(s) in the delivery diff — remove them "
                 "or obtain an explicit user-sanctioned exception")
+CONTROL_RE = re.compile(
+    r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")
 
 
 def git_lines(repo: str, args: list[str]) -> list[str]:
@@ -68,6 +70,10 @@ def git_lines(repo: str, args: list[str]) -> list[str]:
         message = proc.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(message or f"git exited with code {proc.returncode}")
     return proc.stdout.decode("utf-8", errors="replace").splitlines()
+
+
+def quote(text: str) -> str:
+    return CONTROL_RE.sub(lambda match: repr(match.group(0))[1:-1], text)
 
 
 def resolve_base(repo: str, explicit: str | None) -> str | None:
@@ -338,6 +344,23 @@ def parse_diff(diff_lines: list[str]) -> tuple[
     return files, hunk_counts, binary
 
 
+def ignored_selectors(repo: str, selectors: list[str]) -> list[tuple[str, str, str]]:
+    result: list[tuple[str, str, str]] = []
+    for selector in selectors:
+        proc = subprocess.run(
+            ["git", "-c", "core.quotePath=false", "check-ignore", "-z", "-v", "--stdin"],
+            cwd=repo, input=(selector + "\x00").encode("utf-8"),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+        fields = proc.stdout.decode("utf-8", errors="replace").split("\x00")
+        if proc.returncode != 0:
+            continue
+        if len(fields) <= 3:
+            raise RuntimeError("unexpected git check-ignore output")
+        if not fields[2].startswith("!"):
+            result.append((selector, fields[2], os.path.basename(fields[0])))
+    return result
+
+
 def collect_untracked(repo: str, selectors: list[str]) -> list[str]:
     found: list[str] = []
     for line in git_lines(repo, ["status", "--porcelain"]):
@@ -387,13 +410,30 @@ def main() -> None:
             diff_args += ["--"] + args.paths
         diff_lines = git_lines(repo, diff_args)
         untracked = collect_untracked(repo, args.paths)
+        ignored = ignored_selectors(repo, args.paths)
     except RuntimeError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        print(f"error: {quote(str(exc))}", file=sys.stderr)
         sys.exit(2)
     except OSError as exc:
-        print(f"error: git not available ({exc})", file=sys.stderr)
+        print(f"error: git not available ({quote(str(exc))})", file=sys.stderr)
+        sys.exit(2)
+    except subprocess.TimeoutExpired:
+        print("error: git check-ignore timed out after 30 seconds", file=sys.stderr)
         sys.exit(2)
     files, hunk_counts, binary_paths = parse_diff(diff_lines)
+    blind = [(sel, pat, src) for sel, pat, src in ignored
+             if not any(path_selected(path, [sel]) for path in files)
+             and not any(path_selected(path, [sel]) for path in untracked)]
+    if blind:
+        sel, pat, src = blind[0]
+        print(f"error: selector \"{quote(sel)}\" is ignored by git "
+              f"(pattern \"{quote(pat)}\" from {quote(src)}) "
+              f"and yields no difference - the counter would report a "
+              f"blind clean. Check a delivery kept in ignored paths through a "
+              f"before/after fixture: two temporary commits that force-add the "
+              f"files (git add -f), the counter run against the first commit as "
+              f"its base.", file=sys.stderr)
+        sys.exit(2)
     notes = [f"skipped binary file: {path}" for path in binary_paths]
     generic_files: list[str] = []
     hits: list[tuple[str, int, str, str, bool, str]] = []

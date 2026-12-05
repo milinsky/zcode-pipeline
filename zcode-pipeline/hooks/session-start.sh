@@ -32,7 +32,7 @@ if [ -f "$coord" ]; then
     elif printf '%s\n' "$mode" | grep -q ' idle'; then
       last=$(printf '%s\n' "$current" | grep '^\*\*Last completed:\*\*')
       if [ -n "$last" ]; then
-        printf '[zcode-pipeline] Активной работы нет. Последнее завершённое: %s.\n' "${last#\*\*Last completed:\*\* }"
+        value="${last#\*\*Last completed:\*\* }"; value="${value%"${value##*[! ]}"}"; case "$value" in *...) suffix=...;; *) suffix=.;; esac; while [ "${value%.}" != "$value" ]; do value="${value%.}"; done; printf '[zcode-pipeline] Активной работы нет. Последнее завершённое: %s%s\n' "$value" "$suffix"
         sed -n '/^## Events/,$p' "$coord" | grep '^- ' | tail -n 2
         ok=1
       fi

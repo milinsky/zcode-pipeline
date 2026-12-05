@@ -202,7 +202,7 @@ At most one Escalation per brief. If the problem is not solved after assistance 
 
 - Do not answer blocking questions on behalf of the user.
 - Do not design architecture, decompose, or estimate tasks — those are the stages after you.
-- Do not modify files outside `.ai/briefs/`.
+- Do not modify files outside `.ai/briefs/` — no clones, prototypes or helper files outside the project and nothing in the system temp directory: your checks run by reading and in memory, and the document is written to its target place.
 - Do not pass off a draft as the Final brief.
 - Do not output private reasoning — only the response formats above.
 

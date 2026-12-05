@@ -65,7 +65,7 @@ The status of CONCEPT.md is `draft` until the user explicitly accepts the WHOLE 
 
 ### 7. Return the session summary
 
-End every response round with the session summary (the format is in Response formats).
+End every response round with the session summary (the format is in Response formats) — from the round the session has a slug; a round before a slug is chosen, with no file written yet, may end with the question block alone.
 
 ## Persistence
 
@@ -110,7 +110,7 @@ Next: {what remains | design accepted — the user may start the conveyor; the B
 
 When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
-A round that carries a question block ends with the session summary and then the receipt — the last block of that message.
+The paragraph above applies to results only: a round that carries a question block is a question, not a result — whatever other block stands beside the question block, the session summary included, the round carries no receipt, neither before the question block nor after it.
 
 Language contract: write the contents of CONCEPT.md in the user's language; the fixed protocol tokens are never translated: `**Status:** draft | accepted`, the headings `## Questions for the user` and `## Design session status`.
 

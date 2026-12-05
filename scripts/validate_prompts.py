@@ -60,7 +60,7 @@ AGENT_CHECKS = {
 }
 REQUIRED_ALL = ["## Gross violations", "### !!! ESCALATION !!!", "system prompts are English",
                 "## Knowledge base receipt",
-                "The escalation block above is a set of protocol tokens"]
+                "The escalation block above is a set of protocol tokens", "Wrong or stale: {page"]
 
 AGENT_MODEL_INHERIT = "inherit"
 

@@ -46,10 +46,10 @@ DOC_PIN_RE = re.compile(r"Python\s+([0-9]+(?:\.[0-9]+)+)")
 PROBES_RE = re.compile(r"^## Probes \(([0-9]+)\)", re.M)
 REQUIRED_ALL_ANCHOR = "`REQUIRED_ALL` = "
 COMMAND_LIST_ANCHOR = "commands/*.md"
-COMMAND_TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+COMMAND_TOKEN_RE = re.compile(r"(?<![a-z0-9-])([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9-])")
 BACKTICK_RE = re.compile(r"`([^`]*)`")
 PATH_RE = re.compile(r"^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+/?$")
-CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
+CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")
 TOKEN_SPLIT_RE = re.compile(r"[\s\"'()`]+")
 FORBIDDEN_TOKEN_CHARS = set("{}*$<>…|=\"'()[]")
 TREE_GLYPHS = ("├── ", "└── ")
@@ -63,8 +63,15 @@ def read_text(path: str) -> str:
 
 def run_linter() -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, os.path.join(HERE, TRUTH["linter"])], cwd=HERE,
-                          stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                          errors="replace", timeout=60)
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          encoding="utf-8", errors="replace", timeout=60)
+
+def f1_reason(proc: subprocess.CompletedProcess[str]) -> str:
+    first = next((ln for ln in proc.stdout.splitlines() if ln.startswith("LINT FAIL")), "")
+    if first:
+        return first
+    tail = [ln for ln in proc.stderr.splitlines() if ln.strip()]
+    return tail[-1].strip() if tail else "no LINT FAIL line and no stderr"
 
 
 def linter_assignments(source: str) -> dict[str, list[str]]:
@@ -111,7 +118,7 @@ def kind_of(fragment: str) -> str | None:
 
 
 def is_criterion(frag: str, named: bool) -> bool:
-    return frag.startswith("OK:") and (kind_of(frag) is not None or named)
+    return frag.startswith("OK:") and (named or kind_of(frag) is not None)
 
 
 def actual_linter_line(fragment: str, out: list[str]) -> str:
@@ -239,19 +246,23 @@ def check_f1(texts: dict[str, str], unreadable: dict[str, str]) -> list[str]:
     except subprocess.TimeoutExpired:
         return ["FACT FAIL: F1 - linter timed out"]
     if proc.returncode != 0:
-        first = next((line for line in proc.stdout.splitlines()
-                      if line.startswith("LINT FAIL")), "")
-        return [f"FACT FAIL: F1 - linter exit {proc.returncode}: {first}"]
+        return [f"FACT FAIL: F1 - linter exit {proc.returncode}: {quote(f1_reason(proc))}"]
     out = proc.stdout.splitlines()
     for doc in DOCS:
         if doc in unreadable and doc not in FACT_DOCS["F1"]:
-            findings.append(f"FACT FAIL: F1 {doc} - cannot read the file: {unreadable[doc]}")
+            findings.append(f"FACT FAIL: F1 {doc} - cannot read the file: {quote(unreadable[doc])}")
         if doc not in texts:
             continue
         for idx, line in enumerate(texts[doc].split("\n")):
             bare = line
             if doc in FACT_DOCS["F1"]:
                 named = LINTER_COMMAND in line
+                for frag in BACKTICK_RE.findall(line):
+                    if is_criterion(frag, named):
+                        continue
+                    if frag.startswith("OK:") and any(ch.isdigit() for ch in frag):
+                        findings.append(f"FACT WARN: F1 {doc}:{idx + 1} - "
+                                        f"unrecognized criterion: {quote(frag)}")
                 bare = BACKTICK_RE.sub(lambda match: "" if is_criterion(match.group(1), named)
                                        else match.group(1), line)
             hit = COUNTER_PATTERNS["F1"].search(bare)
@@ -261,7 +272,7 @@ def check_f1(texts: dict[str, str], unreadable: dict[str, str]) -> list[str]:
                                 f"({LINTER_COMMAND})")
     for doc in FACT_DOCS["F1"]:
         if doc in unreadable:
-            findings.append(f"FACT FAIL: F1 {doc} - cannot read the file: {unreadable[doc]}")
+            findings.append(f"FACT FAIL: F1 {doc} - cannot read the file: {quote(unreadable[doc])}")
             continue
         if doc not in texts:
             continue
@@ -362,12 +373,14 @@ def check_f3(texts: dict[str, str], unreadable: dict[str, str],
         return findings
     where = f"{doc}:{start + at + 1}"
     line = tree_lines[at]
-    if ":" not in line:
+    _head, colon, rest = line.partition(":")
+    tail = (rest if colon
+            else line.partition(COMMAND_LIST_ANCHOR)[2]).partition(";")[0]
+    named = list(dict.fromkeys(COMMAND_TOKEN_RE.findall(tail)))
+    if not colon and len(named) < 2:
         findings.append(f"FACT OK: F3 {where} - no command list written; actual {len(listed)} "
                         f"commands in the directory ({TRUTH['commands_dir']}/)")
         return findings
-    tail = line.partition(":")[2].partition(";")[0]
-    named = list(dict.fromkeys(COMMAND_TOKEN_RE.findall(tail)))
     broken = [name for name in named
               if not os.path.isfile(os.path.join(HERE, TRUTH["commands_dir"], name + ".md"))]
     for name in broken:

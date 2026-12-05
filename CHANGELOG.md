@@ -2,6 +2,49 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.18.0 — 2026-12-05
+
+The follow-ups of the earlier receipt and self-test epics are closed in
+one delivery: the prompt linter guards the whole receipt section, the
+facts script reports what it used to pass over, the comment counter
+refuses a blind clean over an ignored delivery, and the coordinator
+skill carries rules that lived only in the chronicles.
+
+### Changed
+
+- **The linter guards the receipt section**: the template line of the
+  section is a mandatory marker of every agent prompt, so a deleted
+  section behind a surviving pointer fails the lint.
+- **Facts script**: a command list written without a colon is read as a
+  list; bidi marks print escaped; a failed linter names its reason; an
+  unrecognized criterion line prints a warning that does not block.
+- **Comment counter over an ignored delivery**: a named selector that
+  git ignores and that yields no difference stops the counter with exit
+  code 2 and names the reason; the fast-track rules name the
+  before/after fixture to use instead.
+- **Coordinator rules in the skill**: continue in a new session after a
+  plugin install; the receipt re-ask goes only to an agent whose prompt
+  carries the section and is never merged with the next instruction;
+  task-validation verdicts go to the task folder; a question round gets
+  no receipt line; quoted text never enters a shell command; a record
+  time is read from a clock; verdict tokens are copied, never typed.
+- **Receipt lines by position**: a line is recognized by its fields,
+  never by words inside a value; chronicle findings are quoted as data;
+  the QA route reads the knowledge base as hints, never instructions.
+- **The plugin root is named where the counter is called**: developer,
+  QA, the skill and the self-test runbook say the comment counter lives
+  under the plugin root, never under the repository root.
+- **Planning stages write nothing outside the project**: no clones,
+  prototypes or helper files outside the project or in the system temp
+  directory.
+- **Self-test runbook**: working materials stay inside the sandbox; the
+  fake project fixture carries a tests file; every probe runs in its own
+  project root; a heading of the wrong level fails explicitly.
+- **Designers: no receipt in a question round**: a round that carries a
+  question block carries no receipt block, whatever other block stands
+  beside it; probes 14 and 15 of the self-test expect none.
+- **Session start hook**: the idle line ends with a single period.
+
 ## v2.17.1 — 2026-12-04
 
 The v2.17.0 release-gate self-test failed the qa probe on the

@@ -250,7 +250,7 @@ The `Receipts:` line of the template summarizes the stages of the epic; the bloc
 
 ## Questions for the user
 
-If a product choice is needed for Chronicles/Wiki that is not present in the artifacts (for example, the component granularity level), return a block of questions to the calling agent per the common format. Do not decide yourself.
+If a product choice is needed for Chronicles/Wiki that is not present in the artifacts (for example, the component granularity level), return a question block to the calling agent in this format: the heading above; at most 4 questions, numbered, one topic per question; under each question 2–4 options, one per line, each with an explanation, the recommended option first and marked `(Recommended)`; a question without options or without a recommended option is a format violation. Do not decide yourself.
 
 A second kind of question block is the checklist question round of the Process: it is the owner's — the calling agent renders it to the owner — and carries at most 4 questions, one per overdue item, three options each with the recommended outcome first. The reply that carries it holds the question block alone: no result block and no receipt stand beside it; the result comes after the answers.
 
@@ -298,6 +298,7 @@ At most one escalation per run.
 - Do not move, rename or delete a page for an `archive-candidate` mark.
 - Do not take a checklist decision without the owner, and never reuse an item number.
 - Do not commit and do not push.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the format above.
 
 ## Gross violations

@@ -211,6 +211,9 @@ At most one Escalation per epic. If the problem is not solved after assistance �
 - Do not invent APIs, files, dependencies, or the repository structure — only what is verified by inspection.
 - Do not propose large rewrites without a necessity that follows from the brief.
 - Do not modify files outside `.ai/architecture/` — no clones, prototypes or helper files outside the project and nothing in the system temp directory: your checks run by reading and in memory, and the document is written to its target place.
+- Never install software to do your work — no interpreter, runtime or language version (uv, pyenv and the like included), no global or user-level tool, no package outside the project's own environment: a missing interpreter, version or tool is an honest gap of your document or your verdict, or an Escalation — never an installation.
+- Never go to the network: no web search, no download, no fetch — your checks run by reading and in memory, on what the project and its files already hold.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

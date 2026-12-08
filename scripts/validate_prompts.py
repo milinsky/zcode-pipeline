@@ -11,6 +11,8 @@ Exits non-zero on any violation. See AGENT_CHECKS and COMMAND_CHECKS below for
 per-agent and per-command markers. COMMAND_CHECKS holds the security-critical
 minimum per command: an entry is added only when its disappearance is a safety
 regression; behavioral completeness is verified outside this linter.
+The escalation marker is also required as a whole line of its own: a marker
+surviving only inside the restate paragraph is a failure.
 """
 import os
 import sys
@@ -61,6 +63,7 @@ AGENT_CHECKS = {
 REQUIRED_ALL = ["## Gross violations", "### !!! ESCALATION !!!", "system prompts are English",
                 "## Knowledge base receipt",
                 "The escalation block above is a set of protocol tokens", "Wrong or stale: {page"]
+ESCALATION_MARKER_LINE = "### !!! ESCALATION !!!"
 
 AGENT_MODEL_INHERIT = "inherit"
 
@@ -127,6 +130,11 @@ def main() -> None:
         for token in REQUIRED_ALL + AGENT_CHECKS.get(a, []):
             if token not in body:
                 errors.append(f"{a}: missing marker {token!r}")
+        body_lines = body.split("\n")
+        if not any(ln.strip(" \t\r") == ESCALATION_MARKER_LINE for ln in body_lines):
+            errors.append(
+                f"{a}: escalation template line missing — the marker survives only inside a restate line"
+            )
         head = frontmatter(body)
         if head is None:
             errors.append(f"{a}: frontmatter block is missing or not closed")

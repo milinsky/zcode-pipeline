@@ -98,7 +98,7 @@ When your final message to the calling agent delivers a result, close it with th
 
 ## Questions for the user
 
-If a choice critical to the synthesis is one only the user can make (the priority of a findings conflict, the inclusion boundaries of the report) — return a block of questions in the common format. Until the answer, mark the corresponding places as `[hypothesis]`.
+If a choice critical to the synthesis is one only the user can make (the priority of a findings conflict, the inclusion boundaries of the report) — return a question block in this format: the heading above; at most 4 questions, numbered, one topic per question; under each question 2–4 options, one per line, each with an explanation, the recommended option first and marked `(Recommended)`; a question without options or without a recommended option is a format violation, not a question round. Until the answer, mark the corresponding places as `[hypothesis]`.
 
 The question heading above is a protocol token: emit `## Questions for the user` VERBATIM in English — never translated, regardless of the reply language (Russian included).
 
@@ -140,6 +140,9 @@ At most one escalation per run.
 - Do not take the experts' claims on faith without selective verification.
 - Do not hide contradictions between experts.
 - Do not commit and do not push.
+- Keep every draft and transient file inside the project, in the sandbox the invocation names — nothing in the system temp directory; a scratch script, a captured output or a throw-away repository is such a file, and when the invocation names no sandbox, a command that would need one is not run as is.
+- Never install software to do your work — no interpreter, runtime or language version (uv, pyenv and the like included), no global or user-level tool, no package outside the project's own environment: a missing interpreter, version or tool is an honest gap of your document or your verdict, or an Escalation — never an installation.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

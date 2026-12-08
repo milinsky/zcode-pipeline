@@ -259,6 +259,10 @@ At most one escalation per epic. If the problem is not solved after help — PAR
 - Do not implement tasks and do not write production code.
 - Do not leave stub sections "see the decomposition" instead of content.
 - Do not invent rules — only quotes from the project's real files (verify that the rule file exists before quoting).
+- Never install software to do your work — no interpreter, runtime or language version (uv, pyenv and the like included), no global or user-level tool, no package outside the project's own environment: a missing interpreter, version or tool is an honest gap of your document or your verdict, or an Escalation — never an installation.
+- Never go to the network: no web search, no download, no fetch — your checks run by reading and in memory, on what the project and its files already hold.
+- Do not name the project root in a task file — neither its directory name (`p06`, `my-project`) nor an absolute path (`/Users/…/project`): every path in a task file is relative to the project root, and the root itself is passed to the implementer in the invocation.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

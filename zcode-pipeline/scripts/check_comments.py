@@ -3,9 +3,7 @@
 
 Fail = any comment line (added or surviving in a touched hunk), any comment
 syntax family, any language. The report goes to stdout, a refusal to stderr.
-Exits 0 = clean, 1 = hits found, 2 = environment/usage problem, including
-a named selector that git ignores and that yields no difference, reported
-as a refusal instead of a blind clean summary."""
+Exits 0 = clean, 1 = hits found, 2 = environment/usage problem: a named selector that git ignores and that yields no difference (a refusal instead of a blind clean summary), a malformed answer of git check-ignore, a git command that timed out (60 seconds; 30 for check-ignore), git not available, a base ref that cannot be resolved. A selector whose check-ignore run exits with a code other than 0 or 1 is skipped by the guard with one `note:` line in stderr."""
 import argparse
 import os
 import re
@@ -63,9 +61,17 @@ CONTROL_RE = re.compile(
     r"[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")
 
 
+GIT_TIMEOUT = 60
+
+
 def git_lines(repo: str, args: list[str]) -> list[str]:
-    proc = subprocess.run(["git", "-c", "core.quotePath=false"] + args, cwd=repo,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        proc = subprocess.run(["git", "-c", "core.quotePath=false"] + args, cwd=repo,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              timeout=GIT_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(
+            f"git {args[0]} timed out after {GIT_TIMEOUT} seconds") from None
     if proc.returncode != 0:
         message = proc.stderr.decode("utf-8", errors="replace").strip()
         raise RuntimeError(message or f"git exited with code {proc.returncode}")
@@ -348,13 +354,18 @@ def ignored_selectors(repo: str, selectors: list[str]) -> list[tuple[str, str, s
     result: list[tuple[str, str, str]] = []
     for selector in selectors:
         proc = subprocess.run(
-            ["git", "-c", "core.quotePath=false", "check-ignore", "-z", "-v", "--stdin"],
+            ["git", "check-ignore", "-z", "-v", "--stdin"],
             cwd=repo, input=(selector + "\x00").encode("utf-8"),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
         fields = proc.stdout.decode("utf-8", errors="replace").split("\x00")
-        if proc.returncode != 0:
+        if proc.returncode not in (0, 1):
+            print(f"note: guard skipped for selector \"{quote(selector)}\": "
+                  f"git check-ignore exited with code {proc.returncode} — "
+                  "the ignored-selector guard did not run for it", file=sys.stderr)
             continue
-        if len(fields) <= 3:
+        if proc.returncode == 1:
+            continue
+        if len(fields) != 5 or fields[-1] != "":
             raise RuntimeError("unexpected git check-ignore output")
         if not fields[2].startswith("!"):
             result.append((selector, fields[2], os.path.basename(fields[0])))

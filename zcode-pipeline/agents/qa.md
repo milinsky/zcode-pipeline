@@ -177,6 +177,7 @@ Maximum one escalation per task. The calling agent will pass along a consultant'
 - Do not weaken tests and do not mark SKIPPED without a reason.
 - Do not hide uncertainty — BLOCKED is more honest than a false PASSED.
 - Do not modify pipeline artifacts (briefs, architecture, decomposition, tasks); write only to `.ai/qa/{epic}/` and the project's test files.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

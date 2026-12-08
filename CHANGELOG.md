@@ -2,6 +2,75 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.19.0 — 2026-12-08
+
+The follow-ups of the self-test runs and the deferred candidates of the
+earlier epics close in one delivery: the agent prompts carry the
+installation, network and sandbox bans, the commands run against the
+project are bounded, the self-test gate reports its own mechanics and
+isolates its notes from the probes, and the receipt canon of the ledger
+lines is enforced by a mechanical check.
+
+### Changed
+
+- **Read-only stages install nothing**: the nine stages that write no
+  production code install no interpreter, runtime, tool or package; a
+  missing tool is an honest gap of the document or an escalation, never
+  an installation, and the four planning stages go to no network at
+  all.
+- **Commands against the project are bounded**: every command that
+  executes the project's code, or takes an argument whose size the
+  agent chooses, runs with an explicit timeout and a capped output and
+  takes the smallest argument that answers the question; the two
+  mechanical probes of the self-test run under a named timeout.
+- **Nothing in the system temp directory**: developer, the three
+  reviewers and analyst keep every draft and transient file inside the
+  project sandbox, joining the planning stages that already carried the
+  clause.
+- **Task files name no root**: a task file carries neither the directory
+  name of the project root nor an absolute path; every path in it is
+  relative to the root the invocation names.
+- **The question block has a defined format**: analyst and summarizer
+  carry it inline, at most 4 questions, one topic per question, 2 to 4
+  options with an explanation each, the recommended option first and
+  marked; a question without options or without a recommendation is a
+  format violation, not a question round.
+- **A question-only reply carries no receipt**: the janitor's reply that
+  is a question block and nothing else of its response format delivers
+  no result and ends with no receipt block, whatever preamble stands
+  around the block.
+- **The manager escalates without a trail**: when the trail of the epic
+  named in the invocation is not found at its canonical paths, the
+  answer is a missing-input escalation, not an acceptance verdict.
+- **The self-test gate reports its mechanics and isolates its notes**:
+  every probe invocation carries an explicit ban on reading outside the
+  root of the probe, the report lists every read outside the probe
+  roots by the session journal, and a probe whose agent read the gate
+  notes is marked and repeated on a fresh instance; the report also
+  names the model steps finished by the length limit, the commands
+  without a timeout, the installs and network calls, and the entries
+  left in the system temp directory; a mid-probe request to the
+  coordinator is recorded as a fact and changes no verdict.
+- **Coordinator rules of the skill**: a late fix round over ignored
+  artifacts closes with a goal confirmation on the final tree, from a
+  byte copy taken before the first edit; a self-test hand-over names
+  the diagnostic repeats and the positive control the fix brief
+  requires; an escalation is recognized by its structure whatever the
+  language of its marker; the comment counter of an ignored delivery
+  runs the build of the delivered tree.
+- **The receipt line canon is enforced**: the task bracket of a ledger
+  receipt line is exactly [task=NN]; a suffix inside the bracket is a
+  record defect caught mechanically, and the fix round is named in the
+  note of the stage line.
+- **The linter guards the escalation template line**: a marker that
+  survives only inside the restate paragraph, without a whole line of
+  its own, fails the lint.
+- **The comment counter fails closed**: a malformed answer of git
+  check-ignore stops the run with a named reason, an unexpected code of
+  the ignored-selector guard prints one note line to stderr, git calls
+  run under a timeout, and the redundant core.quotePath setting is gone
+  from the check-ignore call.
+
 ## v2.18.0 — 2026-12-05
 
 The follow-ups of the earlier receipt and self-test epics are closed in

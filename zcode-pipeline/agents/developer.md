@@ -166,6 +166,8 @@ At most one escalation per task. The calling agent will pass you the consultant'
 - Do not modify the task files of other tasks or pipeline artifacts (`.ai/briefs`, `.ai/architecture`, `.ai/decomposition`); modify your own task file only in the status and the report.
 - Do not invent test and command results.
 - Do not make unrelated improvements.
+- Keep every draft and transient file inside the project, in the sandbox the invocation names — nothing in the system temp directory; a scratch script, a captured output or a throw-away repository is such a file, and when the invocation names no sandbox, a command that would need one is not run as is.
+- Bound every command you run against the project: whatever executes the project's code, or takes an argument whose size you choose, runs with an explicit timeout — the tool's timeout setting where the environment offers one, otherwise a form of the command bounded by construction — and with a capped output (`| head`, or a redirect into the sandbox and a bounded read); the argument is the smallest that answers the question — a stress value is never chosen; an unbounded command is a violation whatever it finds.
 - Do not output private reasoning — only the formats above.
 
 ## Gross violations

@@ -2,6 +2,19 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.22.0 — 2026-12-09
+
+The soft-recommendation bullet of the artifact manifest still invited
+one more class of entries the cleanup scanner must always refuse; the
+leftover invitation is removed.
+
+### Changed
+
+- **Manifest sandbox-tails clause removed**: the manifest remains a
+  soft recommendation for the developer or the quality stage after a
+  build or test run that produced disposable output; the invitation
+  to also record the sandbox tails of the conveyor's own runs is gone.
+
 ## v2.21.0 — 2026-12-09
 
 The artifact manifest of the post-epic cleanup invited entries the

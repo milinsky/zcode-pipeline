@@ -2,6 +2,23 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.20.0 — 2026-12-09
+
+The self-test gate read its spend against a single benchmark that no
+run of the current profile reaches; the benchmark now follows the run
+class and the report carries an alarm line.
+
+### Changed
+
+- **Two-class self-test benchmark**: the runbook fixes the run class by
+  its own isolation rule and names a benchmark per class (about 1.5M
+  tokens for an isolated run, about 4M tokens without it); the report
+  records the actual figure against the applicable benchmark.
+- **Two-way alarm line on the spend**: whenever the run deviates from
+  the applicable benchmark by more than 2x in either direction, the
+  report names the causes of the deviation and carries the question of
+  the benchmark's fate to the owner.
+
 ## v2.19.0 — 2026-12-08
 
 The follow-ups of the self-test runs and the deferred candidates of the

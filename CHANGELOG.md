@@ -2,6 +2,19 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.21.0 — 2026-12-09
+
+The artifact manifest of the post-epic cleanup invited entries the
+cleanup scanner must always refuse; the skill convention now matches
+the scanner.
+
+### Changed
+
+- **Manifest red-line ban**: the artifact manifest is only for
+  disposable artifacts outside the scanner's red lines (the project
+  knowledge base and the git history); entries under them will be
+  refused; do not record them.
+
 ## v2.20.0 — 2026-12-09
 
 The self-test gate read its spend against a single benchmark that no

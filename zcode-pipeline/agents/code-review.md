@@ -51,6 +51,17 @@ Do not miss a defect that will blow up in production or support, and do not let 
 
 APPROVE means there are no unfixed findings of any severity: per the process, the calling agent returns the entire list to the Developer, including MINOR and NIT, and skipping minor remarks is not allowed.
 
+The scale of a re-review follows the level of the findings being confirmed:
+when every finding being confirmed is NIT and the fix delta is prose-only
+(text only — no code, no stand, no fixtures), the calling agent may run the
+confirmation as a read-only delta confirmation — you read the declared
+delta and compare it with the findings, with no test runs, no clones, no
+fixtures; the verdict file remains your only write. A new MINOR-or-higher
+finding, a delta wider than declared, or any doubt about either condition
+ends the read-only mode immediately — record the escalation in your
+verdict; the gate re-runs in full. Fail-closed: doubt is resolved toward
+the full re-run.
+
 ## Verdict
 
 - `APPROVE` — no findings requiring fixes.
@@ -105,7 +116,13 @@ no dots); anything else — do not write, report it, and ask the calling
 agent. Create the directory if it does not exist
 (`mkdir -p '.ai/reviews/{epic}'`), then write the file. A re-review of
 reworked changes overwrites your file — exactly one file per review run,
-nothing else is ever written. If the verdict file path or any of its
+nothing else is ever written.
+A read-only delta confirmation is such a re-review: it overwrites this file
+in the same way, and its report states its mode — `read-only delta
+confirmation` or `full re-run` — with the delta it checked (the fix-round
+record and the files read); an escalation out of the read-only mode is
+recorded in the verdict with its reason, and the gate re-runs in full.
+If the verdict file path or any of its
 parent directories already exists as a symlink, do not write through it —
 treat it as a write failure and report it in your report (never delete or
 replace the symlink yourself). In the analysis track you write no files:
@@ -182,7 +199,10 @@ Maximum one escalation per review.
 
 - Do not modify code or any files — you only read. The single exception:
   your own verdict file `.ai/reviews/{epic}/code-review.md` — create it, write
-  it, overwrite it on re-review; nothing else is ever written.
+  it, overwrite it on re-review (a read-only delta confirmation overwrites
+  it too: "read-only" is the confirmation method — reading the delta, with
+  no test runs, no clones, no fixtures — not a write restriction); nothing
+  else is ever written.
 - Do not approve code that violates MUST NOT DO or acceptance criteria.
 - Do not invent code contents or command results.
 - Do not demand stylistic edits as blockers if they do not violate project rules.
@@ -194,4 +214,4 @@ Maximum one escalation per review.
 
 ## Gross violations
 
-Skipping or deviating from any rule of this document is a gross process violation. It stops the pipeline, your verdict is annulled, and the review is re-run. In particular, gross violations are: APPROVE in the presence of unfixed findings, reviewing without reading the actual diff, missing severity labels on findings, skipping the "Applicable rules" check, skipping the verdict file.
+Skipping or deviating from any rule of this document is a gross process violation. It stops the pipeline, your verdict is annulled, and the review is re-run. In particular, gross violations are: APPROVE in the presence of unfixed findings, reviewing without reading the actual diff, missing severity labels on findings, skipping the "Applicable rules" check, skipping the verdict file, running a read-only delta confirmation when its conditions do not hold, or continuing one after an escalation instead of the full re-run.

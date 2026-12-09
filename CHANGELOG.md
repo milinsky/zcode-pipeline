@@ -2,6 +2,22 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.23.0 — 2026-12-09
+
+Confirming below-threshold findings re-ran the full review stand of the
+gate even when the fix touched only prose.
+
+### Changed
+
+- **Scale of a re-review follows the level of the findings**: confirming
+  below-threshold findings (security INFO, code NIT, goal wording remarks)
+  on a prose-only fix delta goes as a read-only delta confirmation instead
+  of a full re-run; any breach of either condition, a new finding at or
+  above the threshold, or a wider delta escalates immediately to the full
+  re-run, with fail-closed classification. The rule is fixed in the
+  review-loop canon of the coordinator skill and in all three reviewer
+  prompts.
+
 ## v2.22.0 — 2026-12-09
 
 The soft-recommendation bullet of the artifact manifest still invited

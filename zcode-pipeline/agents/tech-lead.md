@@ -163,6 +163,18 @@ Check, 1:1 against the decomposition:
    code.
 6. INDEX partitions match the decomposition's partition tables.
 7. Typos, broken links, omitted template sections.
+8. Profile order canon, beyond the decomposition: an executable git-write
+   step (commit, push, merge, tag, GitHub Release) or a self-test gate
+   inside a task of a full-profile epic (the full conveyor track, not
+   fast-track; `_fast/` tasks and their release form are exempt) is a
+   MAJOR finding — publication belongs to the coordinator's post-ACCEPTED
+   stage only. Flagged are executable steps (Requirements, MUST DO, Target
+   shape, acceptance checkboxes); references to and quotes of the release
+   canon are data, not steps; when unsure whether a step is executable —
+   flag it. When the defect lives in the decomposition itself, the finding
+   names that and routes through the coordinator back to the Tech Lead (a
+   re-cut of the decomposition); the Technical Writer never changes the
+   task composition on their own.
 
 Response format (validation mode):
 

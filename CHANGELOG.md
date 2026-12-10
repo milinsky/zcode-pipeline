@@ -2,6 +2,23 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.24.0 — 2026-12-10
+
+A validated task of a full-profile epic could still order an executable
+commit, push, merge, tag or GitHub Release step ahead of the review
+gates; the class is closed by a two-layer guard.
+
+### Changed
+
+- **Publication-order guard for full-profile tasks**: the task validation
+  pass classifies an executable git-write step (commit, push, merge, tag,
+  Release) or a self-test gate inside a task of a full-profile epic as a
+  MAJOR finding checked against the profile order canon rather than the
+  decomposition alone, with a defect living in the decomposition routed
+  back to the Tech Lead through the coordinator; the coordinator skill
+  stops on such a step before execution instead of following the task
+  text. The fast-track canon and the post-ACCEPTED stages are unchanged.
+
 ## v2.23.0 — 2026-12-09
 
 Confirming below-threshold findings re-ran the full review stand of the

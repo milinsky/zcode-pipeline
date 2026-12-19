@@ -2,6 +2,26 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.25.0 — 2026-12-19
+
+A conveyor epic that stopped between coordinator sessions left the next
+session without a recorded continuation point, and a new session could
+start without the coordinator skill loaded. Planned pause and resume close
+both gaps.
+
+### Added
+
+- **`/pause` and `/pipeline-resume` commands**: a planned pause of the
+  conveyor between coordinator sessions: drain the running agents, record
+  a `## Planned pause` section in the epic state file (a crash-safe marker
+  before the drain), and resume later with ledger reconciliation and a
+  fail-closed owner report on divergence.
+- **Skill listing and session channel**: the coordinator skill's
+  description is front-loaded for the ~250-character listing cutoff plus a
+  new `when_to_use` key; `skills: pipeline` is added to `/analyze` and
+  `/fast`; `/pipeline-status` shows the pause marker; the SessionStart
+  hook delivers its summary as strict JSON `additionalContext`.
+
 ## v2.24.0 — 2026-12-10
 
 A validated task of a full-profile epic could still order an executable

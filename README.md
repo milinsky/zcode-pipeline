@@ -32,6 +32,8 @@ LLM coding agents are fast — and unreliable in the same predictable ways: they
 - `"Run the pipeline: …"` — the full development conveyor (brief → architecture → tasks → code → triple review → QA → acceptance).
 - `/self-test` — regression test of the conveyor itself: 17 agent-contract probes on a sandbox fixture.
 - `/pipeline-status` — live conveyor status: active epic(s), stage, open cycles, spend vs budget.
+- `/pause` — planned pause: drain running subagents, record the planned pause in the epic state file, stop with a verbatim resume recipe.
+- `/pipeline-resume` — resume the conveyor in a new session from the recorded planned pause (read the pause section, reconcile the ledger, continue from the resume hint).
 - `/handoff "<event>"` — record a significant event or continuation point (a discussion, interrupted non-epic work, an owner decision outside the conveyor) into the conveyor coordination state; without an argument the command drafts the line and waits for confirmation.
 - `/janitor` — on-demand cleanup of disposable build artifacts, caches and project docker objects behind a two-step confirmation gate (dry-run plan with rebuild cost first, execution only after your explicit confirmation).
 - `/fast "<small change>"` — fast-track profile: brief → developer → code review (plus security on risk triggers) → commit; for small reversible edits.

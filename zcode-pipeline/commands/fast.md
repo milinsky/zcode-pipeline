@@ -1,5 +1,6 @@
 ---
 description: Quick fix via the fast-track profile — brief → developer → code-review → commit
+skills: pipeline
 ---
 
 Run the conveyor's fast-track profile for the user's request:

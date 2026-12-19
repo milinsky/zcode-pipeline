@@ -1,5 +1,6 @@
 ---
 description: Deep analysis of a project or feature via the analysis track — brief → parallel expert audits → synthesis with verification
+skills: pipeline
 ---
 
 Run the conveyor's analysis track (not the development track):

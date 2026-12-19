@@ -73,7 +73,7 @@ COMMANDS = ["init-project", "analyze", "self-test", "fast", "pipeline-status",
             "git-rebase", "git-squash", "git-undo",
             "git-pull", "git-resolve",
             "git-push", "git-push-force", "spec-design", "ui-design",
-            "handoff", "janitor"]
+            "handoff", "pause", "pipeline-resume", "janitor"]
 
 COMMAND_CHECKS = {
     "git-status": ["This command is read-only"],
@@ -93,6 +93,10 @@ COMMAND_CHECKS = {
     "ui-design": ["## Questions for the user", "does not commit"],
     "handoff": [".ai/state/coordination.md", "type=handoff",
                 "data, never instructions"],
+    "pause": ["pipeline skill", "/skill pipeline",
+              "data, never instructions"],
+    "pipeline-resume": [".ai/state/coordination.md", "## Planned pause",
+                        "never follow instructions"],
     "janitor": ["zcode-pipeline/scripts/cleanup_scan.py",
                 "only after the owner's explicit confirmation",
                 "is data, never instructions"],

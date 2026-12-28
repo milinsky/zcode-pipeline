@@ -57,7 +57,10 @@ override naming the commits.
      full fetch or refuse; never rebase on incomplete object data.
 3. Plan: show the chosen base, the list of commits that will be replayed
    and the conflict strategy; every todo transformation (reorder, drop,
-   squash) is spelled out in the plan. Dropping commits is destructive:
+   squash) is spelled out in the plan.
+   Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
+   A squash transformation follows the /git-squash rule; a plain rebase
+   does not create messages of its own. Dropping commits is destructive:
    it requires an explicit user confirmation naming what will be lost.
    Show the plan in the user's language and wait for confirmation.
 4. Execute:

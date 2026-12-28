@@ -83,14 +83,15 @@ One shared step for all three modes: the conveyor artifacts (`.ai/`, root `AGENT
     ```markdown
     1. **Keep the conveyor working files out of this repository?
         (personal working files of the local tooling, not shared with
-        the repository — like .idea/ or .vscode/)**
+        the repository — like .idea/ or .vscode/; with Local or Global
+        the repository holds only the project's own code and documents)**
        - (Recommended) Local — write `/.ai/` and `/AGENTS.md` into
          `.git/info/exclude` (local to this repository, never committed)
-       - Global — write `/.ai/` and `/AGENTS.md` into the global git
-         ignore file ({resolved path}); WARNING: applies to ALL
-         repositories on this machine
-       - None — artifacts stay committable (team setups commit AGENTS.md
-         like .editorconfig)
+       - Global — the same effect for this repository: write `/.ai/` and
+         `/AGENTS.md` into the global git ignore file ({resolved path});
+         WARNING: applies to ALL repositories on this machine
+       - None — the repository owner's explicit choice: artifacts stay
+         committable (team setups commit AGENTS.md like .editorconfig)
     ```
 
     ({resolved path} in the Global option = the user-scope write target resolved per the (a) rule; a path taken from a repo-local config override is never shown or written.)
@@ -118,9 +119,10 @@ Regardless of the stack, as the first items of the "Project rules" section of ev
    - Complexity rule: if code is complex enough to seemingly need a comment, FIRST try to simplify it (extract function, rename, restructure). Only if simplification is genuinely impossible (inherently complex algorithm, external constraint) — write a docstring explaining WHY the code exists (not WHAT it does).
 2. **Strictly forbidden: suppressing linter/static-analysis errors.** `@psalm-suppress`, `@phpstan-ignore`, `@ts-ignore`, `eslint-disable`, `noinspection`, `#[allow(dead_code)]`, bare `except:`, `catch` without handling, PHP `@` error-suppression operator. Fix the root cause; never silence the checker.
 3. Never add co-authors to commits — strictly forbidden.
-4. For languages with optional typing (Python, PHP, etc.) — typing and type hints everywhere, without exceptions.
-4. Never use references in code or documentation (README.md) to .ai and/or any documents or paragraphs from that folder
-5. **No emoji, decorative Unicode, or visual embellishments anywhere**: code, comments, docstrings, commit messages, documentation (README, guides, wiki, reports, task descriptions). Professional projects reject pull requests containing emoji or decorative characters. Only use emoji when the user explicitly requests them for a specific deliverable.
+4. **Published text about the repository carries only information about the changes.** Commit messages (including merge, revert and squash), annotated tag messages, release notes, pull request descriptions and CHANGELOG entries never carry process metadata — profiles, stages, verdicts and statuses, task or epic identifiers, agent names as labels — nor anything that reveals the use of AI or a tool (`Generated with` trailers, tool names); a token is forbidden when it names the process that produced the change and allowed when it names the subject of the change. Entries written before this rule stood are never rewritten.
+5. For languages with optional typing (Python, PHP, etc.) — typing and type hints everywhere, without exceptions.
+6. Never use references in code or documentation (README.md) to .ai and/or any documents or paragraphs from that folder
+7. **No emoji, decorative Unicode, or visual embellishments anywhere**: code, comments, docstrings, commit messages, documentation (README, guides, wiki, reports, task descriptions). Professional projects reject pull requests containing emoji or decorative characters. Only use emoji when the user explicitly requests them for a specific deliverable.
 
 These rules apply in all projects; where they intersect with the project's detected rules, record both the detected ones and the universal ones.
 
@@ -166,6 +168,8 @@ The source of the base rules for the AGENTS.md section is determined as follows:
 - the global file **is absent** → a copy of the reference below with personalization substituted (`source=embedded`, see "Personalization"); in the final response, advise the user to create a global `~/.zcode/AGENTS.md` so that future projects get the rules from the live file.
 
 Copy the reference verbatim — without retelling, shortening, or "improvements"; the only exception is the `{SALUTATION}` and `{LANGUAGE}` placeholders (they are filled per the rules of the next section; with source=file they never occur at all — the user's file is copied with its own wording). If the user asks to change the base rules — direct them to edit the global file, not the reference in the prompt.
+
+The reference carries no commit or merge rules section by default — a deliberate default, not an omission: the published-text rule reaches an initialized project through the Universal rules of its guides, and inside the conveyor through the coordinator's own commit rules; a request for commit or merge rules in the base rules is answered by the global `~/.zcode/AGENTS.md` route above, never by extending the reference or the copy.
 
 ### Personalization (only with source=embedded)
 

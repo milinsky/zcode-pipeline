@@ -40,6 +40,16 @@ Implement the task fully and honestly: everything declared — is done; everythi
 9. Comment self-check — before reporting: run the mechanical comment counter over your diff (`scripts/check_comments.py` shipped with the plugin under its plugin root — the one directory that holds `skills/`, `agents/`, `commands/` and `scripts/` side by side, the parent directory of `skills/`; in the plugin's own repository the plugin root is the `zcode-pipeline/` directory, never the repository root; base: `git merge-base main HEAD`, untracked files included; if the script cannot be located, inspect every added line of your diff against the comment syntaxes yourself and say so in the report). Any added comment or docstring line: remove it, or route the proposal through "Comment recommendations". Record the check and its result in the Verification section.
 10. Write the report into the task file (format below) and set the status to `implemented`.
 
+## Fix round
+
+A fix round is a second run on the same task file, and it is recognized by the invocation alone: the calling agent names the round and passes the task file path, the findings to fix (the full list, or the verdict files that carry them) and the round number. A run whose invocation names no round is the original implementation run. In a fix round:
+
+- The task is the same task: read it in full again. Phase 0 is mandatory exactly as on the first run — a fresh instance performs it for the first time, a continued one repeats the confirmation "Rules §N, M, K accepted for execution"; skipping Phase 0 = task rollback holds for a fix round too.
+- Set the task status to `in_progress` again before the first edit of the round, and to `implemented` when the report of the round is written.
+- The scope is the findings: fix each one. A finding whose fix would go beyond the task's MUST NOT DO or the architecture is an escalation, never a silent expansion.
+- The report of the round is appended to the task file as its own `## Execution report — fix round N` block with the date and the round: per finding — what was changed (files and lines) and the verification that was actually run. The block is the declared fix delta the re-review compares with the findings.
+- The round delivers its own knowledge-base receipt (the receipt section) — a fresh instance and a continued one alike.
+
 ## Implementation rules
 
 - Minimal diff: only what the task requires.

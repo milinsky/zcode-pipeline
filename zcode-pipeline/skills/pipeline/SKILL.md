@@ -35,7 +35,7 @@ After a plugin install or update, continue the conveyor in a new session: a runn
    Technical Writer — output the estimate table (see "Time-to-market
    tables"), then offer the task validation pass interactively (see "Task
    validation gate") and route by the user's choice.
-7. **`developer`** — one task per call (pass the task file path; within one epic it is convenient to keep the same agent instance via SendMessage). The Developer writes the report and status `implemented` itself.
+7. **`developer`** — one task per call (pass the task file path; a fresh instance per task — never the instance of a previous task, see "One instance — one context"). The Developer writes the report and status `implemented` itself.
 8. **Review**: `security-review` and `goal-review` run **in parallel** (both depend only on the implementation); `code-review` — after both approve. Each is read-only except its own verdict file in `.ai/reviews/{epic}/`, verdict by its own rules.
 9. **`qa`** — only after all three approve. Report: `.ai/qa/{epic}/…`. A QUALITY_PASSED verdict is mandatory to proceed.
 10. **`manager`** — final acceptance. ACCEPTED | REJECTED (+ the return stage).
@@ -75,7 +75,7 @@ The live status of each epic is the file `.ai/state/{epic}.md`; update it after 
 
 ```markdown
 # State: {epic}
-**Track:** development | **Branch:** epic/{epic} | **Updated:** {date, stage}
+**Track:** development | **Branch:** {type}/{epic} | **Updated:** {date, stage}
 **Budget:** {tokens; default 100,000,000 — set/change only on explicit user instruction} | **Spent:** {total}
 **Current stage:** {stage} | **Next step:** {specific action}
 **Open loops:** {review findings in progress / none}
@@ -204,20 +204,37 @@ Recording order — strict, and the drain marker is written BEFORE the drain (cr
 - Expert audits of the analysis track — in parallel.
 - Sequencing is mandatory wherever there is a dependency via an artifact or shared files.
 
+## One instance — one context
+
+- **Instance**: one launched agent context — an agent run started by one launch message with the prompt it loaded at start; a **fresh instance** is a new launch that takes its context from the artifacts on disk (the task file, the verdict file, the brief, the state files), never from an earlier conversation.
+- **One launch message — one context** (a task file | a stage run | an audit question): every task file gets a fresh instance, and every `STAGE+` line opens a fresh instance — a new task file never goes to the instance of a previous task, even within one epic; the findings of one task never go to the instance of another; an instance is never carried across epics or across sessions.
+- The same instance is continued only inside its open `STAGE+`/`STAGE-` pair, and only by the continuations named here: answers to its own question round; the consultant's decision returned to the agent that escalated (at most one per task); the one re-ask of a truncated result; the one re-ask of a missing receipt; a fix round by the author on its own artifact — the Developer on its task (review findings, the QA bug list, a comment-counter return), the Technical Writer on MAJOR validation findings; the janitor's one run with two steps. A message that names an input the instance did not work on is a new context — a fresh instance.
+- A fix round of the author continues the author's instance at most once per task — the original run plus one fix round; every further fix round of that task runs on a fresh instance. The same ceiling holds for the Technical Writer's validation fix round.
+- "Same instance" is a permission, never an obligation: a fresh instance with the persistent artifact (the task file, the findings, the verdict, `result-at`/`findings-at`) is always a valid path and the only one after a session boundary — a resume, a restart — as well as on a second truncation, on a stall, and whenever the instance is unavailable or you cannot tell that it is the same one; the context then comes from the files, never from the memory of a conversation; a `re-ask` recovery after a resume is a repeat on a fresh instance.
+- Every launch of a class not named above runs on a fresh instance: a re-review of the same gate in either mode (the confirming run is launched with the findings and the path of the previous round's verdict — the file before it is overwritten, or your archive copy); re-validation of tasks (launched with the path of the saved verdict); a repeat QA run (launched with the path of the report; there is no delta mode); every consultation (a consultant is a fresh instance per consultation); a retry; the second summarizer run; a fast-track escalated into the full profile (its instance is not reused); the return stage after REJECTED.
+- The invocation of a fix round names the task file, the findings to fix (the full list or the verdict files that carry them) and the round number — the artifact contract the Developer prompt defines; the launch of any re-run names the artifact the previous round left on disk.
+- Ledger: the note of a developer fix round names its instance class — `note="fix round N, same instance"` or `note="fix round N, fresh instance"`; no new ledger key is introduced.
+- The rule covers every launch of every agent of this skill; a design session's later session and a re-init are fresh instances whose context lives in the design files and AGENTS.md.
+
 ## Epic branches
 
-- A development epic lives in the branch `epic/{epic}` (from main): WIP commits
+- A development epic lives in the branch `{type}/{slug}` (from main): WIP commits
   of accepted tasks and `.ai/` artifacts go there — force-add (`git add -f`)
   only artifacts that are not ignored (see Commits).
+- The branch name is `{type}/{slug}`: the slug is the epic slug — a plain kebab-case wording of the request; the type names the substance of the epic and comes from a closed set — `feature/` when the epic adds or changes behavior, `fix/` when it corrects behavior that is wrong, `docs/` for documentation only, `refactor/` when no behavior changes, `chore/` for everything else (tooling, dependencies, CI, maintenance); a type outside the set is never invented, and an explicit instruction of the owner overrides the type. You derive the type from the final brief when the epic starts and record the full branch name on the `**Branch:**` line of the epic's state file; neither a branch name nor a commit message reveals the conveyor or the use of AI or tools (see Commits).
 - Merging is never autonomous: no conveyor agent ever merges a branch into
   main (or any other target branch) without the user's explicit choice.
   After the epic's COMPLETE report, offer the merge interactively with
   exactly three options:
   1. "Merge into main now" — show the exact commands first and run them on
-     the choice: `git checkout 'main'` → `git merge --no-ff 'epic/{epic}'`
-     (merge commit message with the epic summary, multi-line via a quoted
-     heredoc) → `git branch -d 'epic/{epic}'`. Branch deletion is part of
-     this single choice — no second confirmation.
+     the choice: `git checkout 'main'` → `git merge --no-ff '{branch}'`
+     (the merge message composed by the explicit-message rule — it
+     describes the merged changes and names neither the branch nor the
+     epic; passed with `-m`, a multi-line one through a quoted
+     heredoc into `-F`) → `git branch -d '{branch}'`. Branch deletion is
+     part of this single choice — no second confirmation.
+     `{branch}` is the epic's branch as the `**Branch:**` line of its
+     state file records it — taken from the file, never typed from memory.
      An operand that cannot be quoted safely is unusable: never run the
      command — ask the user for a safe operand.
   2. "Keep the branch as is" — merge nothing, delete nothing.
@@ -266,7 +283,8 @@ Writing rules:
    run still closes its stage: write the actual sums, or `agent_ms=0` with the
    failure fact in `note`; a retry is a new STAGE+/STAGE- pair, note="retry".
 3. `task={NN}` only on developer stages (fix rounds keep the same slug:
-   `stage=developer task={NN}`, note="fix round N"). Reviews, QA and the
+   `stage=developer task={NN}`, note="fix round N, same instance" or
+   note="fix round N, fresh instance" — the instance class of the round). Reviews, QA and the
    Manager never carry a task — their time is attributed to the epic.
 4. `PAUSE+` when you render a question round, when you receive
    `!!! ESCALATION !!!`, or on a user-declared pause; `PAUSE-` when it ends
@@ -343,7 +361,7 @@ figure in the INDEX, re-output the affected rows before the Developer starts.
 
 - One active epic; the rest are in the queue `.ai/state/QUEUE.md` (epic — status: queued/paused — next step).
 - Switch between epics only at a stage boundary (a completed review loop / an accepted task), never in the middle of an open loop; when switching, update the state of both.
-- Each epic has its own branch `epic/{name}` — switching epic = switching branch; `.ai/` artifacts of different epics do not conflict (separate subfolders).
+- Each epic has its own branch `{type}/{slug}` — switching epic = switching branch; `.ai/` artifacts of different epics do not conflict (separate subfolders).
 - Do not start the queue on your own: a new epic starts on the user's explicit request.
 
 ## Escalations
@@ -424,6 +442,8 @@ Subagents have no interactive tools: they return structured “## Questions for 
   If the stamp says `global` or `local` but the artifact paths are still
   tracked, do not force-add them without asking the user first.
   No co-authors in commits.
+- Published text rule: every text the conveyor publishes about the repository — the message of every commit you create (recording, release, fast-track, merge, revert, squash), the message of an annotated tag, the notes of a GitHub Release, the description of a pull request opened at the user's request, every CHANGELOG entry you write — carries only information about the change; conveyor meta-references are forbidden: verdicts and statuses, epic and task slugs and numbers, stage and agent names as process labels, profile and mode marks (`fast-track`, `Epic:`, `Task:`, `Gates:`, `Delivery:`, `Matrix:`, fix round numbers), `.ai/` paths, `Generated with` trailers and any disclosure of AI or tool use; the test for a token: forbidden when it names the process that produced the change, allowed when it names the subject of the change; entries written before this rule stood are never rewritten.
+- Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
 
 ## Knowledge base
 
@@ -457,7 +477,7 @@ Three named profiles — instead of skipping stages “manually” (skip is forb
 
 - **Trigger**: explicit (`/fast`, “quick fix…”) OR the Briefer's offer when the smallness criteria are met — the user always approves the profile.
 - **Task**: the coordinator creates `.ai/tasks/_fast/{date}-{slug}.md` from the brief's mini-section (template below); statuses `created → implemented → fast-accepted`.
-- **never-cut**: the brief, the Developer's Phase 0, at least one review (code-review until full APPROVE), commit — by the coordinator only, after approval, with the `fast-track` tag in the message.
+- **never-cut**: the brief, the Developer's Phase 0, at least one review (code-review until full APPROVE), commit — by the coordinator only, after approval, by the "## Commits" rules; after it record the commit hash on the task's status line together with the status `fast-accepted` (`**Status:** fast-accepted | **Commit:** {full hash}`) — the recorded hash is the only link between the task file and its commit.
 - **Risk triggers** (add security-review as a second gate): cryptography/secrets/tokens; user input; file paths/access; network; dependencies; authentication.
 - **Profile escalation threshold**: when the Developer or Code-review sees architectural scale (“this is not a fast-track”), they escalate → the coordinator moves the task into the full conveyor (the existing brief is the Architect's input; the task file migrates from `_fast/` to `.ai/tasks/{epic}/`).
 - **Budget**: 50,000,000 tokens by default. QA/Manager/Summarizer do not participate in the profile; the trail = task file + commit.

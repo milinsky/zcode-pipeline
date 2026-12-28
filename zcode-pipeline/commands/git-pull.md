@@ -73,6 +73,10 @@ command default, and the config is NEVER written by this command:
    explicit confirmation before running.
 4. Execute: strictly per the table — `git pull --rebase` (unset) |
    `git pull` (true) | `git pull --no-rebase` (false).
+   Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
+   Merge strategy with diverged branches: `git pull --no-rebase --no-commit`,
+   then `git commit -m '{message}'` with a message composed from the change
+   (pull has no message option).
 5. Report & handoff: on a conflict (non-zero exit / unmerged paths) ->
    NO auto-resolution: show the conflict state and point the user to
    /git-resolve. On success report what landed; if the branch is now

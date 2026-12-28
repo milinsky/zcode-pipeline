@@ -64,6 +64,12 @@ applied only after the user's confirmation.
    continue the in-progress operation — `git rebase --continue`,
    `git merge --continue`, or `git commit` for a merge — exactly as the
    operation requires; never start an interactive editor.
+   Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
+   The commit that concludes a merge carries its message explicitly:
+   `git commit -m '{message}'`, or `-F` with a quoted heredoc for a
+   multi-line message; `git merge --continue` is used only when the merge
+   was started with `-m` or `-F`, so git already holds the explicit
+   message.
 5. Mandatory verification: after the resolutions ALWAYS run the target
    project's tests and linter. Take the exact command from the project's
    AGENTS.md / guides; if none is defined, ask the user — never invent a

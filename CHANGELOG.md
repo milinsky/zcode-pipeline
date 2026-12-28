@@ -2,6 +2,41 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v2.26.0 — 2026-12-28
+
+Texts the conveyor published about the repository could carry the marks
+of the process behind a change, one agent instance served several task
+contexts in a row, and an epic branch name carried the workflow into
+every merge subject. The published text rule, one instance per context
+and the common branch naming close the three gaps.
+
+### Changed
+
+- **Published text rule**: commit messages (recording, release, merge,
+  revert, squash), annotated tag messages, GitHub Release notes, pull
+  request descriptions and CHANGELOG entries carry only information
+  about the change; process metadata (verdicts and statuses, epic and
+  task slugs and numbers, stage and agent names as labels, profile
+  marks, any disclosure of an AI assistant or its tools) is forbidden.
+- **Explicit commit messages**: the merge, revert, squash and pull paths
+  of the git commands pass the message explicitly (`-m` for one line,
+  `-F` for more), composed anew from the change; the git default that
+  carries a branch name is never accepted, and a message is never
+  carried over from an earlier commit.
+- **One instance per context**: every task file, every stage run and
+  every audit question gets a fresh agent instance; the continuations
+  allowed for one instance are named one by one; the developer prompt
+  carries the fix-round contract, and the ledger note records the
+  instance class of every fix round.
+- **Branch naming**: each development epic runs in its own
+  `{type}/{slug}` branch (`feature/`, `fix/`, `docs/`, `refactor/`,
+  `chore/`), so neither a branch name nor a commit message reveals the
+  workflow behind the change.
+- **Initializer**: a published-text universal rule reaches initialized
+  projects through their guides, and the git-ignore question names the
+  effect (a repository kept free of the assistant's working files) and
+  recommends the Local or Global choice.
+
 ## v2.25.0 — 2026-12-19
 
 A conveyor epic that stopped between coordinator sessions left the next

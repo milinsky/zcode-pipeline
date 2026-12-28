@@ -48,8 +48,15 @@ naming the commits.
 2. Plan: the default scope is UNPUSHED COMMITS ONLY — state it explicitly.
    Group the commits by topic (commit messages + diffstat); options: all
    into one commit / several groups / reorder at the user's request;
-   propose a commit message for each group. Show the plan in the user's
-   language.
+   propose a commit message for each group.
+   Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
+   One group: `git reset --soft` + `git commit -m '{message}'` (already the
+   path of step 4). Several groups: in the todo the followers go `fixup`
+   (never `squash`: it concatenates the old messages); the group's leading
+   commit is rewritten via `reword` whose temporary non-interactive
+   `GIT_EDITOR` script writes the proposed message into the file git passes
+   it (the same temp-file discipline as `GIT_SEQUENCE_EDITOR`), removed
+   after the rebase. Show the plan in the user's language.
 3. Gate: explicit confirmation. Check every target commit with
    `git branch -r --contains '{sha}'`; any non-empty output -> refuse
    without an explicit override naming those commits, and warn that
@@ -63,9 +70,11 @@ naming the commits.
      message is a refusal without asking for confirmation ("nothing to
      commit" + a short summary).
    - Several groups: interactive rebase with GIT_SEQUENCE_EDITOR
-     (pick/squash/fixup per the plan): a small non-interactive sh or
-     python script in a temporary file rewrites the rebase todo, then the
-     temporary file is deleted; NEVER inline `sed -i` (BSD/GNU
+     (reword/fixup per the plan): a small non-interactive sh or
+     python script in a temporary file rewrites the rebase todo, and each
+     `reword` takes its message from the temporary non-interactive
+     `GIT_EDITOR` script of the plan; the temporary files are deleted;
+     NEVER inline `sed -i` (BSD/GNU
      incompatibility) and never let an interactive editor open. After a
      conflict show git's output verbatim and propose /git-resolve; never
      resolve conflicts in place. `--continue`/`--abort` as the situation

@@ -49,10 +49,12 @@ runs without the user's confirmation naming what is being undone.
    `git rev-parse --verify ORIG_HEAD`.
 3. Plan & gate — each variant is planned and confirmed separately, every
    confirmation names what is being undone and what will be lost:
+   Explicit message on every path that creates a commit: the message is composed from the change and passed by you (`-m` for one line, a quoted heredoc through `-F` for more) — never the git default where it carries a branch name, never carried over from an earlier commit; a merge, a revert or a squash of earlier commits gets a message composed anew; and every message names the change only — no process metadata (profiles, stages, verdicts, task numbers, tool or AI names).
    - (a) Last commit keeping its changes: `git reset --soft HEAD~1` — the
      commit leaves the branch history, the changes stay staged. If
      `git branch -r --contains HEAD` is non-empty (the commit is already
-     published), recommend `git revert HEAD` instead; continue with the
+     published), recommend `git revert --no-commit HEAD` followed by
+     `git commit -m '{message}'` composed anew instead; continue with the
      reset only after explicit confirmation warning about the divergence
      from the remote (syncing it afterwards requires /git-push-force).
    - (b) Restore files: `git restore --staged -- '{paths}'` is safe — it
@@ -63,8 +65,10 @@ runs without the user's confirmation naming what is being undone.
    - (c) Merge rollback: a merge in progress -> `git merge --abort`; a
      completed merge -> `git reset --merge ORIG_HEAD` (never `--hard`; if
      `--merge` cannot complete it, propose stash / manual resolution). A
-     merge already pushed -> recommend `git revert -m 1 '{sha}'` instead of
-     rewriting published history.
+     merge already pushed -> recommend `git revert --no-commit -m 1 '{sha}'`
+     followed by `git commit -m '{message}'` composed anew (`-m` here
+     selects the mainline parent, not the message) instead of rewriting
+     published history.
 4. Execute: run exactly the confirmed command of the chosen variant; show
    git's output verbatim; on any error stop — never continue silently.
 5. Report: `git status` after the operation against the before-state of

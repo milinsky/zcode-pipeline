@@ -100,7 +100,7 @@ Natural language works too: "initialize the project", "analyze the project for�
 
 - **Knowledge-base receipts**: every agent's result reply ends with a receipt — which knowledge-base pages it opened, which invariant it applied, what turned out wrong or stale; recorded per stage in the epic state file and distilled into the epic chronicle, a page is corrected only after the claim is checked against the code.
 - **Epic state file** (`.ai/state.md`): live status — stage, next step, open review cycles, token usage — updated after every step. The plugin's SessionStart hook reminds about unfinished work when a new session opens.
-- **Epic branches**: each development epic runs in an `epic/{name}` branch, merged into `main` only after the Manager's ACCEPTED and the user's explicit merge choice — clean rollbacks and parallel epics.
+- **Epic branches**: each development epic runs in its own `{type}/{slug}` branch (`feature/`, `fix/`, `docs/`, `refactor/`, `chore/`), merged into `main` only after the Manager's ACCEPTED and the user's explicit merge choice — clean rollbacks and parallel epics.
 - **Parallelism where the DAG allows**: independent tasks run concurrently; Security and Goal reviews run in parallel, Code review after both.
 - **Prompt linter**: the bundle builder verifies mandatory sections of every agent prompt (escalation protocol, gross violations, verdict formats) — a broken prompt fails the build.
 - **Usage metrics and budgets**: per-stage token usage is logged in the state file and accumulated per epic into `.ai/metrics.md`; each full-profile epic gets a token budget (default 100M), the fast-track, analysis and design paths carry their own defaults in the pipeline skill — warn at 70%, stop-and-ask at 100%.

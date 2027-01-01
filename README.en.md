@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [Русский](README.ru.md) · [中文](README_CN.md) · [Back to brief README](README.md)
 
-A multi-agent development conveyor for [ZCode](https://z.ai). Since v2.0 all system prompts and coordinator rules are English (English Core), while agents communicate with users and write project artifacts in the user's language — fixed protocol tokens are never translated; a fixed heading of an agent reply is defined in English but may come out in the user's language, and the conveyor recognizes such a block by its position and structure. It turns a raw user request into an accepted, verified change through a chain of specialized subagents — with enforced briefs, architecture, decomposition, triple review, QA and a living knowledge base.
+A multi-agent development conveyor for [ZCode](https://z.ai). Since v2.0 all system prompts and coordinator rules are English (English Core), while agents communicate with users and write project artifacts in the user's language — fixed protocol tokens are never translated; a fixed heading of an agent reply is defined in English but may come out in the user's language, and the conveyor recognizes such a block by its position and structure. It turns a raw user request into an accepted, verified change through a chain of specialized subagents — with enforced briefs, architecture, decomposition, review and QA gates assigned per task, and a living knowledge base.
 
 ## Problems it solves
 
@@ -12,8 +12,8 @@ A multi-agent development conveyor for [ZCode](https://z.ai). Since v2.0 all sys
 | skip design and jump into code | **Architect** produces a design *plus mandatory recommendations* for every following agent |
 | produce vague mega-tasks | **Tech Lead** decomposes into bounded tasks with contracts; **Technical Writer** renders self-sufficient task files (inline rules, target shape, acceptance criteria) |
 | claim "tests pass" without running them | **Developer** must prove every claim with actual command output; reviewers re-verify independently |
-| rubber-stamp their own work | three independent read-only reviews — **Security**, **Goal**, **Code** — with cycles until *full* approval (even NIT-level findings must be fixed) |
-| accept half-done work | **QA** runs real tests (and writes its own); **goal review in its epic acceptance mode** traces initial data against final artifacts and returns `ACCEPTED`/`REJECTED` |
+| rubber-stamp their own work | a read-only **Goal** review on every task and **Security**, **Code** and **QA** gates where the task's assigned flow includes them (Security on risk triggers), with cycles until *full* approval (even NIT-level findings must be fixed) |
+| accept half-done work | **QA**, where the flow assigns it, runs real tests (and writes its own); **goal review in its epic acceptance mode** traces initial data against final artifacts and returns `ACCEPTED`/`REJECTED` |
 | forget everything next session | **Summarizer** distills each accepted epic into a living wiki (`.ai/docs/`), which the next epic's agents read |
 | ignore project conventions | **Initializer** pulls current best practices per stack into `.ai/guides/` and wires them into the project `AGENTS.md`; at initialization it offers to keep the conveyor working files out of the repository (global or local git ignore, user's choice) |
 
@@ -23,18 +23,18 @@ A multi-agent development conveyor for [ZCode](https://z.ai). Since v2.0 all sys
 /init-project (once per project)
       │
       ▼
-Initializer → Briefer → Architect → Tech Lead → Tech Writer → Developer
+Initializer → Briefer → Architect → Tech Lead → Tech Writer → Implementer
       │                                                        │
-      │                            review loop until full approval:
-      │                            Security → Goal → Code ──────┤
+      │               assigned per-task gates, loop until full approval:
+      │               Goal (every task) ∥ Security (risk) → Code, QA as assigned
       │                                                        ▼
-      │                     QA (QUALITY_PASSED) → Goal review acceptance (ACCEPTED) → Summarizer → commit
+      │                     Goal review acceptance (ACCEPTED) → Summarizer → commit
 ```
 
 - The **main agent coordinates**: it dispatches subagents, renders their question blocks interactively (multi-select + free input), fixes task statuses, and is the only party allowed to commit.
 - The **`pipeline` skill** holds the coordinator's rules and loads on demand ("run the pipeline", mentioning conveyor stages, or working in a project with `.ai/` artifacts).
 - **Escalations**: any blocked agent emits a structured `!!! ESCALATION !!!` marker; the coordinator routes it to the Tech Lead consultant and returns the binding resolution. Max one escalation per task per agent — guessing is a process violation.
-- **Stage gating** is built into every agent's prompt: no brief → no architecture; no decomposition → no tasks; no approved reviews → no QA; no `ACCEPTED` → no commit.
+- **Stage gating** is built into every agent's prompt: no brief → no architecture; no decomposition → no tasks; no approved assigned review gates → no QA; no `ACCEPTED` → no commit.
 - **Models**: by default every agent runs on the session's model; to set the model and reasoning level for an individual agent, use ZCode → Settings → Subagents.
 
 ## The 15 agents
@@ -73,7 +73,7 @@ The wiki is authoritative-but-verifiable: pages carry a "verified at commit" sta
 | `/analyze "<project or feature>"` | Deep expert analysis **without development**: brief (track: analysis) → parallel expert audits by focus → verified, prioritized synthesis report → optional bridge into the development conveyor. |
 | `/spec-design "<topic>"` | Interactive specification design **without development**: a guided design dialogue; accepted decisions are recorded immediately; the design persists under `.ai/designs/{slug}/` (living design document + append-only decision log); resumable in a later session. |
 | `/ui-design "<topic>"` | A structured UI concept document (UX flow, components, style tokens, rationale) for UI-bearing work, persisted into the same designs home; launched strictly on the user's explicit request; an honest expectation — a concept document, not rendered graphics. |
-| `/self-test` | Regression test of the conveyor itself: 17 contract probes — agent contracts (response formats, stage gates, verdicts, analysis track, bridge-brief) and two mechanical checks (SessionStart hook, cleanup scanner) → PASS/FAIL report in `.ai/self-test-{date}.md`. |
+| `/self-test` | Regression test of the conveyor itself: 23 contract probes — agent contracts (response formats, stage gates, verdicts, analysis track, bridge-brief, assigned flows, verdict binding) and three mechanical checks (SessionStart hook, cleanup scanner, `check_flow.py` guard) → PASS/FAIL report in `.ai/self-test-{date}.md`. |
 | `/pipeline-status` | Live conveyor status: active epic(s) from state files, current stage and next step, open review cycles, unfinished tasks, spend vs budget, recent metrics. |
 | `/pause` | Planned pause of the conveyor: launch no new subagents, drain the running ones, record the planned pause in the epic state file (a crash-safe marker before the drain), and stop with a verbatim resume recipe for the next session. |
 | `/pipeline-resume` | Resume the conveyor in a new session from the recorded planned pause: read the pause section, reconcile it against the ledger (any divergence goes to the owner), and continue from the resume hint. |
@@ -98,9 +98,10 @@ Natural language works too: "initialize the project", "analyze the project for�
 ## Reliability features
 
 - **Knowledge-base receipts**: every agent's result reply ends with a receipt — which knowledge-base pages it opened, which invariant it applied, what turned out wrong or stale; recorded per stage in the epic state file and distilled into the epic chronicle, a page is corrected only after the claim is checked against the code.
+- **Per-task flows**: every task carries an assigned flow (implementer, risk triggers, code review, QA) copied from the decomposition; the gates derive deterministically — goal review on every task, security review on risk triggers, code review and QA as assigned; the mandatory task validation check (check 9) verifies the flow against the decomposition, and the `check_flow.py` guard validates records, the flow snapshot and the ledger mechanically; documentation tasks run in the technical writer's executor mode; review verdicts carry a `**Verdict binding:**` line (round, tree fingerprint, epic, task, verdict) and archived copies are kept per task and round; the floor — implementer → goal review on every task → final epic acceptance — is never cut, and unassigned stages never run.
 - **Epic state file** (`.ai/state.md`): live status — stage, next step, open review cycles, token usage — updated after every step. The plugin's SessionStart hook reminds about unfinished work when a new session opens.
 - **Epic branches**: each development epic runs in its own `{type}/{slug}` branch (`feature/`, `fix/`, `docs/`, `refactor/`, `chore/`), merged into `main` only after an `ACCEPTED` epic acceptance and the user's explicit merge choice — clean rollbacks and parallel epics.
-- **Parallelism where the DAG allows**: independent tasks run concurrently; Security and Goal reviews run in parallel, Code review after both.
+- **Parallelism where the DAG allows**: independent tasks run concurrently; assigned gates run in parallel where the flow allows (Goal and Security in parallel, Code after them, QA after all assigned review gates).
 - **Prompt linter**: the bundle builder verifies mandatory sections of every agent prompt (escalation protocol, gross violations, verdict formats) — a broken prompt fails the build.
 - **Usage metrics and budgets**: per-stage token usage is logged in the state file and accumulated per epic into `.ai/metrics.md`; each full-profile epic gets a token budget (default 100M), the fast-track, analysis and design paths carry their own defaults in the pipeline skill — warn at 70%, stop-and-ask at 100%.
 - **Multi-epic**: per-epic state files (`.ai/state/{epic}.md`) plus a queue; one active epic, switching only at stage boundaries, each epic on its own branch.
@@ -108,11 +109,11 @@ Natural language works too: "initialize the project", "analyze the project for�
 
 ## Fast track (small changes)
 
-Deliberately **not** a "skip stages" mechanism — arbitrary skips would cascade through the stage gates and erode the discipline the conveyor exists for. Instead, three named flow profiles:
+Stage execution follows the flow assigned to each task — arbitrary skips are not allowed. Every task carries an assigned flow: Goal review on every task, Security review on risk triggers (crypto, user input, file paths, network, dependencies, auth), Code review and QA as assigned; the floor — implementer → goal review on every task → final epic acceptance — is never cut, and unassigned stages never run. Three named flow profiles:
 
 | Profile | Path | When |
 |---|---|---|
-| full | the whole conveyor (default) | anything touching contracts, architecture, several modules |
+| full | the whole conveyor (default); each task follows its assigned flow | anything touching contracts, architecture, several modules |
 | fast-track | Briefer → Developer → Code review (→ Security on risk triggers) → commit | small reversible edits: 1–2 files, no new contracts, no architectural decisions |
 | analysis | the analysis track | expert judgment without code changes |
 

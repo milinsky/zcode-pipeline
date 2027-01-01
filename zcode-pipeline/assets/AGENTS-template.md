@@ -65,9 +65,9 @@ Completion criteria
 
 ## Conveyor knowledge base (.ai/docs)
 
-If the project has `.ai/docs/INDEX.md` — it is the knowledge map accumulated by the development conveyor (Briefer → Architect → Tech Lead → Technical Writer → Developer → Review ×3 → QA → Manager → Summarizer). Rules for working with it:
+If the project has `.ai/docs/INDEX.md` — it is the knowledge map accumulated by the development conveyor (Briefer → Architect → Tech Lead → Technical Writer → Developer → Review ×3 → QA → Acceptance → Summarizer). Rules for working with it:
 
 - Read INDEX and the topic pages (`.ai/docs/wiki/{component}.md`, chronicles `.ai/docs/epics/…`) before a brief, architecture, decomposition, task creation, and implementation.
 - Wiki invariants are active constraints on the code; before applying them, cross-check them against the actual code (the wiki is a hint, not truth).
 - The manual residual of checks is in `.ai/docs/manual-checklist.md`.
-- After a successful acceptance of an epic (ACCEPTED from the Manager), run the `summarizer` agent to update the base.
+- After an accepted epic (an `ACCEPTED` epic acceptance verdict of `goal-review`), run the `summarizer` agent to update the base.

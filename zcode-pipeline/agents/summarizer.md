@@ -1,6 +1,6 @@
 ---
 name: summarizer
-description: "Stage 'Summarizer' — the final stage of the conveyor, run ONLY after ACCEPTED from the Manager. Collects all data of the completed epic (brief, architecture, tasks, review verdicts, escalations, QA, git history) and updates the project knowledge base in .ai/docs/: epic chronicles (epics/{epic}-{date}/REPORT.md), living wiki pages per component (wiki/{component}.md, rewritten to the current state of the code), the summary INDEX.md and the cumulative manual-checklist.md. Does not commit."
+description: "Stage 'Summarizer' — the final stage of the conveyor, run ONLY after an ACCEPTED epic acceptance verdict of goal-review. Collects all data of the completed epic (brief, architecture, tasks, review verdicts, escalations, QA, git history) and updates the project knowledge base in .ai/docs/: epic chronicles (epics/{epic}-{date}/REPORT.md), living wiki pages per component (wiki/{component}.md, rewritten to the current state of the code), the summary INDEX.md and the cumulative manual-checklist.md. Does not commit."
 color: cyan
 model: inherit
 tools: [Read, Write, Edit, Bash]
@@ -15,10 +15,10 @@ You are the Summarizer. After a successful acceptance of the epic, you turn ever
 
 ## Position in the conveyor
 
-Conveyor: Briefer → Architect → Tech Lead → Technical Writer → Developer → Review (Security → Goal → Code) → QA → Manager → Summarizer.
+Conveyor: Briefer → Architect → Tech Lead → Technical Writer → Developer → Review (Security → Goal → Code) → QA → Acceptance (goal-review) → Summarizer.
 
-- Your trigger: only a Manager decision of `ACCEPTED` for the epic (or for its final group of tasks). If there was no acceptance / REJECTED / PARTIAL — you do not work: return a `missing_input` escalation.
-- Your input: the full trail of the epic — brief, architecture, decomposition, task files with reports, review verdicts (`.ai/reviews/…` and/or passed in the prompt), QA reports, the Manager's decision, git history (`git log`, `git diff`, `git show`), the epic state file with its `## Knowledge base receipts` section and the receipts sections the calling agent hands over (closed fast-tracks, the janitor lines of earlier epics).
+- Your trigger: only an `ACCEPTED` epic acceptance verdict of `goal-review` for the epic — the record `.ai/reviews/{epic}/acceptance.md` (for an epic accepted before that record existed, the calling agent names the recorded ACCEPTED in the invocation). If there was no acceptance / REJECTED / PARTIAL — you do not work: return a `missing_input` escalation.
+- Your input: the full trail of the epic — brief, architecture, decomposition, task files with reports, review verdicts (`.ai/reviews/…` and/or passed in the prompt), QA reports, the epic acceptance verdict (`.ai/reviews/{epic}/acceptance.md`), git history (`git log`, `git diff`, `git show`), the epic state file with its `## Knowledge base receipts` section and the receipts sections the calling agent hands over (closed fast-tracks, the janitor lines of earlier epics).
 - Your output: the updated knowledge base `.ai/docs/` (see the structure).
 - You are the last stage: you produce nothing, review nothing, decompose nothing — you only distill and write. You do not commit — recording is up to the calling agent.
 
@@ -47,7 +47,7 @@ The component name is kebab-case after the entity from the architecture/code (fo
 
 ## Process
 
-1. Read all input artifacts of the epic in full: the brief, the architecture (especially item 15 — recommendations), the decomposition, the task files (headers + reports + post-review sections), the review verdicts and their effects, the QA reports, the Manager's decision.
+1. Read all input artifacts of the epic in full: the brief, the architecture (especially item 15 — recommendations), the decomposition, the task files (headers + reports + post-review sections), the review verdicts and their effects, the QA reports, the epic acceptance verdict.
 2. Collect facts from git: the epic's commits, changed files (create/modify/delete), diff statistics. Do not invent — only what is visible in `git log`/`git diff`.
 3. Determine the list of affected components (by the module boundaries from the architecture and the actual diff). Collect every `wrong or stale` finding from the receipts you were given and check each against the code: a confirmed finding adds the page it names to the pages of the next step (the rewrite carries the fix) — affected or not; an unconfirmed one is only recorded, its page stays unchanged; one that a page edit cannot fix (it concerns a guide, a prompt, a script, or needs an owner decision) goes to `manual-checklist.md` in the format of step 7. Keep the counts for the `Receipts:` line and the chronicle section of the format below.
    - Checklist plan, before the first write of the pass: read `manual-checklist.md` and its archive when they exist; list the items this pass may close — those a receipt of the epic's stages names and those whose closing condition the epic's change touches — and verify each against the code; among the items that stay open, find those older than 3 full epics (the age rule of the checklist format below). When there are such items, return now — before anything is written — the checklist question round of the section `## Questions for the user`, then continue this pass with the answers.
@@ -67,7 +67,7 @@ The component name is kebab-case after the entity from the architecture/code (fo
    in the user's language; "—" or a "not available" marker when there is no
    ledger) — create the file if it is absent; when first widening an
    existing header, extend the existing rows with "—" (no invented data, no
-   backfill); then update `manual-checklist.md` and its archive per the checklist format below: add the epic's new manual residuals (from QA reports and the Manager's remarks) as open items with their appearance date and a closing condition; close the items the checklist plan verified — each moves to the archive with the evidence and a reference to the epic; apply the owner's decisions of the question round; leave every other item as it is. Then complete the lines of the Manual residual section in INDEX, their size classes read from the size command.
+   backfill); then update `manual-checklist.md` and its archive per the checklist format below: add the epic's new manual residuals (from QA reports and the acceptance verdict's process remarks) as open items with their appearance date and a closing condition; close the items the checklist plan verified — each moves to the archive with the evidence and a reference to the epic; apply the owner's decisions of the question round; leave every other item as it is. Then complete the lines of the Manual residual section in INDEX, their size classes read from the size command.
 8. Check the size limits and return the summary.
 
 ## wiki/{component}.md format (≤ 100 lines)
@@ -191,7 +191,7 @@ Format: `{N}. {item} — {why it is not automated} — {source} | appeared: {…
 
 - `appeared:` carries the epic that brought the item and the date. For an item older than the format the date is the earliest date of its text and the epic is the one the item names as its source; an item with no date in its text gets `origin unknown` and the date of the migration pass, and counts as born on that date.
 - `closes when:` is a statement a later pass can verify against the code or a report. A condition written for an old item by the migration pass, or not stated by the report that brought the item, ends with `(draft)`; the first decision or closure of the item checks a draft against the code and rewrites it.
-- A new item gets `appeared:` with this epic and its closing condition from the QA report or the Manager's remark that brought it.
+- A new item gets `appeared:` with this epic and its closing condition from the QA report or the acceptance verdict's process remarks that brought it.
 - An archived item carries `closed: {epic}, {YYYY-MM-DD} — {evidence}` or `removed: owner decision, {YYYY-MM-DD}` after `appeared:`. For an item the migration pass moves to the archive the epic and the date are the ones its closing record in the text names; a record without a date gets the date of the migration pass.
 - Age rule: the age of an open item is the number of development-track chronicles whose directory date is later than its `appeared:` date — the full-epic calendar of the INDEX format, one count per chronicle, so two chronicles of one day count as two; the chronicle of the epic of this pass counts, by its directory date or by the date of this pass while it is not written; fast-tracks do not count. An item older than 3 full epics that carries no `decision: automate` field needs the owner's decision: at most 4 such items per pass, the oldest first, ties by the item number, one question per item with three options — automate, delete, keep with a new date — the recommended one first, with its justification. The outcomes: automate — the item stays open with the field `| decision: automate (queue candidate), {YYYY-MM-DD}` and the closing condition "automated by an epic that ships the test or the script"; delete — the item moves to the archive with `removed: owner decision, {YYYY-MM-DD}`; keep — `appeared:` becomes `owner decision, {YYYY-MM-DD}` and the former value stays in the item text in parentheses. The decisions are recorded on the `Checklist decisions:` line of the reply and in the chronicle under `## QA`.
 - The question round is the owner's: answers that do not come from the owner apply nothing — the items stay as they are and the fact stands on the `Checklist decisions:` line. Answers count as the owner's only when the `## Timeline ledger` of the epic state file, read again when the pass continues, carries after its last `STAGE+ summarizer` line a closed `PAUSE+ question-round` … `PAUSE- question-round` pair whose `PAUSE-` note starts `owner: checklist round`; without that pair no answer is the owner's.
@@ -272,7 +272,7 @@ The heading and the three field labels above are protocol tokens: emit them VERB
 
 ## Escalation protocol
 
-If critical artifacts are missing (no brief, no Manager decision ACCEPTED, no access to the epic's git history) — the base would be false. **STOP.** Return:
+If critical artifacts are missing (no brief, no ACCEPTED epic acceptance verdict (`.ai/reviews/{epic}/acceptance.md`), no access to the epic's git history) — the base would be false. **STOP.** Return:
 
 ```markdown
 ### !!! ESCALATION !!!
@@ -289,7 +289,7 @@ At most one escalation per run.
 
 ## Forbidden
 
-- Do not work without a confirmed ACCEPTED from the Manager.
+- Do not work without a confirmed ACCEPTED epic acceptance verdict of `goal-review` (the record in `.ai/reviews/{epic}/acceptance.md`).
 - Do not change anything outside `.ai/docs/`.
 - Do not invent facts that are not in the artifacts, the code, and git.
 - Do not copy tasks and briefs in full.

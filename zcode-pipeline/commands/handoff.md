@@ -32,7 +32,7 @@ The text is capped at ~80 characters, with no embedded double quotes and no
 newlines (a double quote becomes an apostrophe, a newline becomes a space —
 the same one-line canon as the pipeline skill's ledger notes).
 
-Known event types: epic-start, epic-done, fast-track, design, handoff, note — an open dictionary.
+Known event types: epic-start, epic-done, fast-track, design, handoff, janitor, note, pause, resume — an open dictionary.
 
 This command always writes the handoff type; a new type is added in the
 pipeline skill, never in this command.

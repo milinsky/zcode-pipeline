@@ -13,7 +13,7 @@
 | 产出模糊的巨型任务 | **Tech Lead（技术负责人）** 分解出边界清晰、带契约的任务；**Tech Writer（技术撰稿人）** 生成自包含的任务文件（内联规则、目标形态、验收标准） |
 | 不跑测试就宣称"测试通过" | **Developer（执行者）** 必须用真实命令输出证明每一条声明；评审者独立复核 |
 | 给自己的工作盖橡皮章 | 三道独立的只读评审——**Security（安全）**、**Goal（目标）**、**Code（代码）**——循环直至*完全*通过（连 NIT 级别的发现也必须修复） |
-| 接受半成品 | **QA** 真实运行测试（并可补充自己的测试）；**Manager（经理）** 将初始数据与最终产物逐项对照，给出 `ACCEPTED`/`REJECTED` |
+| 接受半成品 | **QA** 真实运行测试（并可补充自己的测试）；**史诗验收模式下的 Goal 评审**将初始数据与最终产物逐项对照，给出 `ACCEPTED`/`REJECTED` |
 | 下个会话就全忘了 | **Summarizer（总结者）** 把每个已验收的史诗蒸馏进活文档（`.ai/docs/`），供下个史诗的智能体阅读 |
 | 无视项目规范 | **Initializer（初始化器）** 按技术栈抓取当前最佳实践到 `.ai/guides/`，并接入项目 `AGENTS.md`；初始化时交互式提议将流水线工作文件排除在仓库之外（全局或本地 git ignore，由用户选择） |
 
@@ -28,7 +28,7 @@
       │                            评审循环直至完全通过：
       │                            安全 → 目标 → 代码 ──────────┤
       │                                                        ▼
-      │                     QA（QUALITY_PASSED）→ 经理（ACCEPTED）→ 总结者 → 提交
+      │                     QA（QUALITY_PASSED）→ 史诗验收（ACCEPTED）→ 总结者 → 提交
 ```
 
 - **主智能体负责协调**：调度子智能体、把他们的提问块交互式渲染给用户（多选 + 自由输入）、维护任务状态；只有主智能体可以提交代码。
@@ -37,7 +37,7 @@
 - **阶段门禁**写入每个智能体的提示词：没有简报 → 没有架构；没有分解 → 没有任务；评审未全部通过 → 没有 QA；没有 `ACCEPTED` → 没有提交。
 - **模型**：默认每个智能体都使用当前会话的模型；如需为单个智能体指定模型与推理强度，请在 ZCode → Settings → Subagents 中设置。
 
-## 16 个智能体
+## 15 个智能体
 
 | 智能体 | 职责 | 产出 / 结论 |
 |---|---|---|
@@ -48,10 +48,9 @@
 | `tech-writer` | 依据分解生成自包含的任务文件 | `.ai/tasks/{epic}/{NN}-{name}-{date}.md` + `INDEX.md` |
 | `developer` | 严格按任务文件实现；动码前必须 Phase 0；诚实验证 | 报告 + 状态 `implemented` |
 | `security-review` | 只报告真实可利用的风险，须附证据 | `PASS / PASS_WITH_WARNINGS / FAIL / NEEDS_MORE_CONTEXT` |
-| `goal-review` | 把每条验收标准对应到证据；抓范围蔓延 | `GOAL_MET / GOAL_PARTIALLY_MET / GOAL_NOT_MET / NEEDS_CONTEXT` |
+| `goal-review` | 将每个验收标准追溯到证据；捕捉范围蔓延；在史诗验收模式下完成史诗终审 | `GOAL_MET / GOAL_PARTIALLY_MET / GOAL_NOT_MET / NEEDS_CONTEXT`；`ACCEPTED / REJECTED` + 退回阶段 |
 | `code-review` | 正确性、边界情况、规范、diff 卫生、测试完整性 | `APPROVE / REQUEST_CHANGES / NEEDS_DISCUSSION` |
 | `qa` | 评审测试覆盖、真实运行检查、可补写自己的测试 | `QUALITY_PASSED / QUALITY_FAILED / BLOCKED` |
-| `manager` | 终审：初始数据 vs 最终产物，证据可追溯 | `ACCEPTED / REJECTED` + 退回阶段 |
 | `summarizer` | ACCEPTED 之后：把史诗蒸馏进知识库 | `.ai/docs/` wiki + 编年史 + `INDEX.md` |
 | `analyst` | 分析轨道：综合各专家审计并按代码验证 | `.ai/analysis/{epic}-{date}/REPORT.md` + 桥接 |
 | `spec-designer` | 流水线之外的交互式规格设计：引导式设计对话，已采纳的决策立即记录 | `.ai/designs/{slug}/DESIGN.md + DECISIONS.md` |
@@ -74,7 +73,7 @@ wiki 具有权威性但可验证：页面带有"已在某 commit 验证"戳记�
 | `/analyze "<项目或功能>"` | **不写代码**的深度专家分析：简报（track: analysis）→ 按焦点并行专家审计 → 经验证、按优先级排序的综合报告 → 可选桥接进入开发流水线。 |
 | `/spec-design "<主题>"` | **不写代码**的交互式规格设计：引导式设计对话；已采纳的决策立即记录；设计持久化到 `.ai/designs/{slug}/`（活的设计文档 + 只增决策日志）；可在后续会话中继续。 |
 | `/ui-design "<主题>"` | 面向界面相关工作的结构化 UI 概念文档（UX 流程、组件、样式令牌、设计理由），持久化到同一设计目录；仅在用户明确请求时启动；诚实的预期——概念文档，而非渲染图形。 |
-| `/self-test` | 流水线自身的回归测试：17 项智能体契约探针，覆盖全部智能体（响应格式、阶段门禁、结论、分析轨道、桥接简报）→ 生成 PASS/FAIL 报告。 |
+| `/self-test` | 流水线自身的回归测试：17 项契约探针——智能体契约（响应格式、阶段门禁、结论、分析轨道、桥接简报）与两项机械检查（SessionStart 钩子、清理扫描器）→ 生成 PASS/FAIL 报告。 |
 | `/pipeline-status` | 流水线实时状态：来自 state 文件的活跃史诗、当前阶段与下一步、未闭合循环、未完成任务、消耗 vs 预算、近期指标。 |
 | `/pause` | 流水线的计划暂停：不再启动新的子智能体，等待运行中的排空（drain），把计划暂停记录到史诗 state 文件（排空前先写 crash-safe 标记），并附上逐字恢复配方停止。 |
 | `/pipeline-resume` | 在新会话中从已记录的计划暂停恢复流水线：读取暂停小节，与台账核对（任何分歧都上报所有者），从恢复提示继续。 |
@@ -100,7 +99,7 @@ wiki 具有权威性但可验证：页面带有"已在某 commit 验证"戳记�
 
 - **知识库阅读回执**：每个智能体的结果回复都以回执结尾——打开了哪些知识库页面、应用了哪条不变量、哪些内容被发现错误或过时；按阶段记入史诗 state 文件并汇入史诗编年史，页面仅在断言与代码核对后才修正。
 - **史诗状态文件**（`.ai/state.md`）：实时状态——阶段、下一步、未闭合的评审循环、token 消耗——每步更新。插件的 SessionStart 钩子会在新会话打开时提醒未完成的工作。
-- **史诗分支**：每个开发史诗在各自的 `{type}/{slug}` 分支（`feature/`、`fix/`、`docs/`、`refactor/`、`chore/`）中进行，仅在 Manager ACCEPTED 且用户明确选择合并后合入 `main`：干净回滚、并行史诗。
+- **史诗分支**：每个开发史诗在各自的 `{type}/{slug}` 分支（`feature/`、`fix/`、`docs/`、`refactor/`、`chore/`）中进行，仅在史诗验收给出 `ACCEPTED` 且用户明确选择合并后合入 `main`：干净回滚、并行史诗。
 - **DAG 允许处的并行**：独立任务并发执行；Security 与 Goal 评审并行，Code 评审在其后。
 - **提示词 lint**：validate_prompts.py 校验每个智能体提示词的必备章节（升级协议、严重违规、结论格式）——损坏的提示词会让构建失败。
 - **消耗指标与预算**：各阶段 token 消耗写入 state，并按史诗累积到 `.ai/metrics.md`；每个完整流水线（full）史诗有预算（默认 100M），fast-track、analysis 轨道与设计会话在 pipeline 技能中各有默认值——70% 预警，100% 停下询问。
@@ -146,14 +145,14 @@ analyst — 综合：按实际代码复核专家断言，依证据裁决矛盾�
 
 - 报告中的每条断言要么经代码验证（`[verified]`），要么如实标注 `[hypothesis]` 并附验证方法。
 - 报告会登记到项目知识库，下一个开发史诗可通过 wiki 索引读到它。
-- 本轨道不包含 QA / Manager / 评审循环——它不改变任何东西；只有接受桥接后才开始开发。
+- 本轨道不包含 QA / 史诗验收 / 评审循环——它不改变任何东西；只有接受桥接后才开始开发。
 
 ## 安装
 
 **插件市场（主渠道）：**
 1. ZCode → Plugin Marketplace → **Add → Add Plugin Marketplace** → 粘贴本仓库 URL。
 2. **Personal → ZCode Pipeline → Install** → 重启会话。
-3. 验证：16 个智能体、`/init-project` 命令、`pipeline` 技能。
+3. 验证：15 个智能体、`/init-project` 命令、`pipeline` 技能。
 
 
 ## 使用
@@ -173,7 +172,7 @@ analyst — 综合：按实际代码复核专家断言，依证据裁决矛盾�
 marketplace.json            # 市场目录（仓库根 = 市场）
 zcode-pipeline/             # 插件（目录名 == 清单名）
   .zcode-plugin/plugin.json
-  agents/                   # 16 个子智能体
+  agents/                   # 15 个子智能体
   commands/init-project.md
   skills/pipeline/SKILL.md  # 协调者规则
   assets/AGENTS-template.md # 带个性化占位符的全局规则模板

@@ -2,6 +2,51 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v3.0.0 — 2027-01-01
+
+The final acceptance of an epic moved from the Manager agent to a
+second mode of goal review, epic acceptance, and the Manager agent is
+removed. The coordinator, the agents, the commands, the documentation
+and the prompt linter follow the new acceptance carrier.
+
+### Added
+
+- **Epic acceptance mode of goal review**: a fresh instance runs after
+  the epic's tasks reach a terminal state; it resolves its inputs by
+  canonical paths only, runs the epic-level checks, and returns
+  `ACCEPTED` or `REJECTED` with a return stage. Its verdict file
+  (`acceptance.md` in the epic's reviews directory) carries the tree
+  fingerprint and the list of verified inputs.
+- **Acceptance tree binding**: the recording commit is allowed only
+  after `ACCEPTED` and only on the tree whose fingerprint the verdict
+  names; a drift stops the commit and asks for a fresh acceptance.
+- **Legacy pause entries**: a planned pause recorded with the historic
+  `manager` stage name is read on resume; the removed agent is never
+  launched again.
+- **Self-test probe for the acceptance mode**: the contract probe set
+  covers the epic acceptance verdict template and the input guard of
+  the new mode.
+
+### Changed
+
+- **Coordinator canon**: the acceptance step, the epic statuses, the
+  commit and the summarizer run are bound to the acceptance record;
+  `EPIC-` closes on the terminal boundary and `STAGE+` carries a note.
+- **Carrier alignment**: prompts, commands and the READMEs name the
+  goal-review epic acceptance mode as the holder of the final
+  acceptance instead of the Manager agent.
+
+### Removed
+
+- **Manager agent**: the `Manager` agent and its linter registration
+  and probe row are removed.
+
+### Fixed
+
+- **Prompt linter on a missing component**: a missing agent or
+  component file now yields `LINT FAIL` and a non-zero exit instead
+  of a traceback.
+
 ## v2.26.0 — 2026-12-28
 
 Texts the conveyor published about the repository could carry the marks

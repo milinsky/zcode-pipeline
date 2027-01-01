@@ -20,7 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 AGENTS = ["briefer", "architect", "tech-lead", "tech-writer", "developer",
-          "security-review", "goal-review", "code-review", "qa", "manager",
+          "security-review", "goal-review", "code-review", "qa",
           "summarizer", "initializer", "analyst", "spec-designer", "ui-designer",
           "janitor"]
 
@@ -38,12 +38,13 @@ AGENT_CHECKS = {
                   "zcode-pipeline.project="],
     "security-review": ["PASS_WITH_WARNINGS", "Analysis track", "NEEDS_MORE_CONTEXT",
                         ".ai/reviews/{epic}/"],
-    "goal-review": ["GOAL_MET", "GOAL_PARTIALLY_MET", "traceability", ".ai/reviews/{epic}/"],
+    "goal-review": ["GOAL_MET", "GOAL_PARTIALLY_MET", "traceability", ".ai/reviews/{epic}/",
+                    "# Epic Acceptance", "ACCEPTED", "REJECTED", "Return stage",
+                    ".ai/reviews/{epic}/acceptance.md"],
     "code-review": ["REQUEST_CHANGES", "NEEDS_DISCUSSION", "Analysis track",
                     ".ai/reviews/{epic}/"],
     "qa": ["QUALITY_PASSED", "QUALITY_FAILED", "Edge case checklist",
            "No comments in code", "MUST NOT add comments"],
-    "manager": ["ACCEPTED", "REJECTED", "Return stage"],
     "summarizer": ["Knowledge base updated", "Lessons and rule candidates", "manual-checklist",
                    "Archive candidates", "real_hours = human_hours / 8", "Timeline ledger"],
     "initializer": ["source=file|embedded", "Personalization", "Determine the project state",
@@ -137,6 +138,9 @@ def main() -> None:
     errors = []
     for a in AGENTS:
         path = os.path.join(HERE, "zcode-pipeline", "agents", f"{a}.md")
+        if not os.path.isfile(path):
+            errors.append(f"missing component: zcode-pipeline/agents/{a}.md")
+            continue
         body = read(path)
         for token in REQUIRED_ALL + AGENT_CHECKS.get(a, []):
             if token not in body:
@@ -159,9 +163,12 @@ def main() -> None:
         if "Михаил" in body:
             errors.append(f"{a}: personal data leak ('Михаил')")
     agents_dir = os.path.join(HERE, "zcode-pipeline", "agents")
-    for name in sorted(os.listdir(agents_dir)):
-        if name.endswith(".md") and name[:-3] not in AGENTS:
-            errors.append(f"{name[:-3]}: agent file is not registered in AGENTS")
+    if not os.path.isdir(agents_dir):
+        errors.append("missing component: zcode-pipeline/agents")
+    else:
+        for name in sorted(os.listdir(agents_dir)):
+            if name.endswith(".md") and name[:-3] not in AGENTS:
+                errors.append(f"{name[:-3]}: agent file is not registered in AGENTS")
     for p in ["zcode-pipeline/skills/pipeline/SKILL.md",
               "zcode-pipeline/assets/AGENTS-template.md",
               "zcode-pipeline/hooks/hooks.json",

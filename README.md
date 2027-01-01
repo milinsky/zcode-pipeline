@@ -15,7 +15,7 @@ LLM coding agents are fast — and unreliable in the same predictable ways: they
 
 ## What you get
 
-- **16 specialized agents** — initializer, briefer, architect, tech lead, technical writer, developer, security / goal / code reviewers, QA, manager, summarizer, analyst, the janitor for post-epic cleanup of disposable artifacts, plus two interactive design agents (spec-designer, ui-designer) for design dialogues without launching the conveyor; at project initialization the initializer offers to keep its working files out of the repository (global or local git ignore, user's choice).
+- **15 specialized agents** — initializer, briefer, architect, tech lead, technical writer, developer, security / goal / code reviewers, QA, summarizer, analyst, the janitor for post-epic cleanup of disposable artifacts, plus two interactive design agents (spec-designer, ui-designer) for design dialogues without launching the conveyor; at project initialization the initializer offers to keep its working files out of the repository (global or local git ignore, user's choice).
 - **Models per agent** — by default every agent runs on the session's model; to set the model and reasoning level for an individual agent, use ZCode → Settings → Subagents.
 - **`/init-project` command** — detects the project stack, pulls current best practices from official sources into `.ai/guides/`, generates the project `AGENTS.md`; interactively offers to keep the conveyor working files out of the repository (global or local git ignore, user's choice).
 - **`/analyze` command (analysis track)** — deep project or feature analysis without development: brief → parallel expert audits (architecture / security / code quality / feasibility) → verified, prioritized synthesis report with a bridge into the development conveyor.
@@ -30,7 +30,7 @@ LLM coding agents are fast — and unreliable in the same predictable ways: they
 - `/spec-design "<topic>"` — interactive specification design without launching the conveyor: a guided design dialogue; accepted decisions are recorded immediately and versioned under `.ai/designs/{slug}/` (living design document + append-only decision log).
 - `/ui-design "<topic>"` — a structured UI concept document (UX flow, components, style tokens, rationale) for UI-bearing work; launched strictly on your explicit request and persisted into the same designs home.
 - `"Run the pipeline: …"` — the full development conveyor (brief → architecture → tasks → code → triple review → QA → acceptance).
-- `/self-test` — regression test of the conveyor itself: 17 agent-contract probes on a sandbox fixture.
+- `/self-test` — regression test of the conveyor itself: 17 contract probes (agent contracts and mechanical checks) on a sandbox fixture.
 - `/pipeline-status` — live conveyor status: active epic(s), stage, open cycles, spend vs budget.
 - `/pause` — planned pause: drain running subagents, record the planned pause in the epic state file, stop with a verbatim resume recipe.
 - `/pipeline-resume` — resume the conveyor in a new session from the recorded planned pause (read the pause section, reconcile the ledger, continue from the resume hint).
@@ -43,7 +43,7 @@ LLM coding agents are fast — and unreliable in the same predictable ways: they
 
 1. ZCode → Plugin Marketplace → **Add → Add Plugin Marketplace** → paste this repository's URL.
 2. **Personal → ZCode Pipeline → Install** → restart the session.
-3. Verify: 16 agents, the `/init-project` command, the `pipeline` skill.
+3. Verify: 15 agents, the `/init-project` command, the `pipeline` skill.
 
 ## Quick start
 

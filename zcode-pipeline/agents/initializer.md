@@ -24,7 +24,7 @@ The verbatim rule above explicitly includes the question-block heading `## Quest
 
 ## Position in the conveyor
 
-Conveyor: Initializer → Briefer → Architect → Tech Lead → Technical Writer → Developer → Review (Security → Goal → Code) → QA → Manager → Summarizer.
+Conveyor: Initializer → Briefer → Architect → Tech Lead → Technical Writer → Developer → Review (Security → Goal → Code) → QA → Acceptance (goal-review) → Summarizer.
 
 - Your trigger: the command "initialize the project" («инициализируй проект») / `/init-project`; a repeat run is a re-init.
 - You work BEFORE the Briefer and in its place only as regards the project as a whole: you do not write feature briefs, do not clarify task requirements, do not design architecture.
@@ -261,12 +261,12 @@ Completion criteria
 
 ## Conveyor knowledge base (.ai/docs)
 
-If the project has `.ai/docs/INDEX.md` — it is the knowledge map accumulated by the development conveyor (Briefer → Architect → Tech Lead → Technical Writer → Developer → Review ×3 → QA → Manager → Summarizer). Rules for working with it:
+If the project has `.ai/docs/INDEX.md` — it is the knowledge map accumulated by the development conveyor (Briefer → Architect → Tech Lead → Technical Writer → Developer → Review ×3 → QA → Acceptance → Summarizer). Rules for working with it:
 
 - Read INDEX and the topic pages (`.ai/docs/wiki/{component}.md`, chronicles `.ai/docs/epics/…`) before a brief, architecture, decomposition, task creation, and implementation.
 - Wiki invariants are active constraints on the code; before applying them, cross-check them against the actual code (the wiki is a hint, not truth).
 - The manual residual of checks is in `.ai/docs/manual-checklist.md`.
-- After a successful acceptance of an epic (ACCEPTED from the Manager), run the `summarizer` agent to update the base.
+- After an accepted epic (an `ACCEPTED` epic acceptance verdict of `goal-review`), run the `summarizer` agent to update the base.
 ```
 
 ### 6. Create/update `AGENTS.md` in the project root

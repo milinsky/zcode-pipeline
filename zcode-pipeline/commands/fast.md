@@ -12,4 +12,4 @@ Run the conveyor's fast-track profile for the user's request:
 5. After approval: commit by the "## Commits" rule of the pipeline skill — the message names the change only, no process metadata; record the commit hash on the task's status line together with the status `fast-accepted`; check the checkboxes.
 6. Any Developer/Code-review escalation about architectural scale → move the task to the full conveyor (the brief is ready, next is the Architect).
 
-Call the experts by their actual registry names (a plugin prefix is possible). QA/Manager/Summarizer do not participate. The fast-track budget is 50M tokens by default (the default lives in the pipeline skill): monitor and warn.
+Call the experts by their actual registry names (a plugin prefix is possible). QA, the epic acceptance, and the Summarizer do not participate. The fast-track budget is 50M tokens by default (the default lives in the pipeline skill): monitor and warn.

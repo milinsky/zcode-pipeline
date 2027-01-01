@@ -13,7 +13,7 @@ A multi-agent development conveyor for [ZCode](https://z.ai). Since v2.0 all sys
 | produce vague mega-tasks | **Tech Lead** decomposes into bounded tasks with contracts; **Technical Writer** renders self-sufficient task files (inline rules, target shape, acceptance criteria) |
 | claim "tests pass" without running them | **Developer** must prove every claim with actual command output; reviewers re-verify independently |
 | rubber-stamp their own work | three independent read-only reviews — **Security**, **Goal**, **Code** — with cycles until *full* approval (even NIT-level findings must be fixed) |
-| accept half-done work | **QA** runs real tests (and writes its own); **Manager** traces initial data against final artifacts and returns `ACCEPTED`/`REJECTED` |
+| accept half-done work | **QA** runs real tests (and writes its own); **goal review in its epic acceptance mode** traces initial data against final artifacts and returns `ACCEPTED`/`REJECTED` |
 | forget everything next session | **Summarizer** distills each accepted epic into a living wiki (`.ai/docs/`), which the next epic's agents read |
 | ignore project conventions | **Initializer** pulls current best practices per stack into `.ai/guides/` and wires them into the project `AGENTS.md`; at initialization it offers to keep the conveyor working files out of the repository (global or local git ignore, user's choice) |
 
@@ -28,7 +28,7 @@ Initializer → Briefer → Architect → Tech Lead → Tech Writer → Develope
       │                            review loop until full approval:
       │                            Security → Goal → Code ──────┤
       │                                                        ▼
-      │                     QA (QUALITY_PASSED) → Manager (ACCEPTED) → Summarizer → commit
+      │                     QA (QUALITY_PASSED) → Goal review acceptance (ACCEPTED) → Summarizer → commit
 ```
 
 - The **main agent coordinates**: it dispatches subagents, renders their question blocks interactively (multi-select + free input), fixes task statuses, and is the only party allowed to commit.
@@ -37,7 +37,7 @@ Initializer → Briefer → Architect → Tech Lead → Tech Writer → Develope
 - **Stage gating** is built into every agent's prompt: no brief → no architecture; no decomposition → no tasks; no approved reviews → no QA; no `ACCEPTED` → no commit.
 - **Models**: by default every agent runs on the session's model; to set the model and reasoning level for an individual agent, use ZCode → Settings → Subagents.
 
-## The 16 agents
+## The 15 agents
 
 | Agent | Role | Output / verdict |
 |---|---|---|
@@ -48,10 +48,9 @@ Initializer → Briefer → Architect → Tech Lead → Tech Writer → Develope
 | `tech-writer` | Render self-sufficient task files from the decomposition | `.ai/tasks/{epic}/{NN}-{name}-{date}.md` + `INDEX.md` |
 | `developer` | Implement one task exactly as specified; Phase 0 before any edit; honest verification | report + status `implemented` |
 | `security-review` | Real, exploitable risks only, with evidence | `PASS / PASS_WITH_WARNINGS / FAIL / NEEDS_MORE_CONTEXT` |
-| `goal-review` | Trace every acceptance criterion to proof; catch scope creep | `GOAL_MET / GOAL_PARTIALLY_MET / GOAL_NOT_MET / NEEDS_CONTEXT` |
+| `goal-review` | Trace every acceptance criterion to proof; catch scope creep; in its epic acceptance mode — final acceptance of the epic | `GOAL_MET / GOAL_PARTIALLY_MET / GOAL_NOT_MET / NEEDS_CONTEXT`; `ACCEPTED / REJECTED` + return stage |
 | `code-review` | Correctness, edge cases, conventions, diff hygiene, test integrity | `APPROVE / REQUEST_CHANGES / NEEDS_DISCUSSION` |
 | `qa` | Review test coverage, run real checks, may add own tests | `QUALITY_PASSED / QUALITY_FAILED / BLOCKED` |
-| `manager` | Final acceptance: initial data vs final artifacts, traced evidence | `ACCEPTED / REJECTED` + return stage |
 | `summarizer` | After ACCEPTED: distill the epic into the knowledge base | `.ai/docs/` wiki + chronicles + `INDEX.md` |
 | `analyst` | Analysis track: synthesize expert audits, verify against code, prioritize | `.ai/analysis/{epic}-{date}/REPORT.md` + bridge |
 | `spec-designer` | Interactive specification design outside the conveyor: guided dialogue, accepted decisions recorded immediately | `.ai/designs/{slug}/DESIGN.md + DECISIONS.md` |
@@ -74,7 +73,7 @@ The wiki is authoritative-but-verifiable: pages carry a "verified at commit" sta
 | `/analyze "<project or feature>"` | Deep expert analysis **without development**: brief (track: analysis) → parallel expert audits by focus → verified, prioritized synthesis report → optional bridge into the development conveyor. |
 | `/spec-design "<topic>"` | Interactive specification design **without development**: a guided design dialogue; accepted decisions are recorded immediately; the design persists under `.ai/designs/{slug}/` (living design document + append-only decision log); resumable in a later session. |
 | `/ui-design "<topic>"` | A structured UI concept document (UX flow, components, style tokens, rationale) for UI-bearing work, persisted into the same designs home; launched strictly on the user's explicit request; an honest expectation — a concept document, not rendered graphics. |
-| `/self-test` | Regression test of the conveyor itself: 17 agent-contract probes covering every agent (response formats, stage gates, verdicts, analysis track, bridge-brief) → PASS/FAIL report in `.ai/self-test-{date}.md`. |
+| `/self-test` | Regression test of the conveyor itself: 17 contract probes — agent contracts (response formats, stage gates, verdicts, analysis track, bridge-brief) and two mechanical checks (SessionStart hook, cleanup scanner) → PASS/FAIL report in `.ai/self-test-{date}.md`. |
 | `/pipeline-status` | Live conveyor status: active epic(s) from state files, current stage and next step, open review cycles, unfinished tasks, spend vs budget, recent metrics. |
 | `/pause` | Planned pause of the conveyor: launch no new subagents, drain the running ones, record the planned pause in the epic state file (a crash-safe marker before the drain), and stop with a verbatim resume recipe for the next session. |
 | `/pipeline-resume` | Resume the conveyor in a new session from the recorded planned pause: read the pause section, reconcile it against the ledger (any divergence goes to the owner), and continue from the resume hint. |
@@ -100,7 +99,7 @@ Natural language works too: "initialize the project", "analyze the project for�
 
 - **Knowledge-base receipts**: every agent's result reply ends with a receipt — which knowledge-base pages it opened, which invariant it applied, what turned out wrong or stale; recorded per stage in the epic state file and distilled into the epic chronicle, a page is corrected only after the claim is checked against the code.
 - **Epic state file** (`.ai/state.md`): live status — stage, next step, open review cycles, token usage — updated after every step. The plugin's SessionStart hook reminds about unfinished work when a new session opens.
-- **Epic branches**: each development epic runs in its own `{type}/{slug}` branch (`feature/`, `fix/`, `docs/`, `refactor/`, `chore/`), merged into `main` only after the Manager's ACCEPTED and the user's explicit merge choice — clean rollbacks and parallel epics.
+- **Epic branches**: each development epic runs in its own `{type}/{slug}` branch (`feature/`, `fix/`, `docs/`, `refactor/`, `chore/`), merged into `main` only after an `ACCEPTED` epic acceptance and the user's explicit merge choice — clean rollbacks and parallel epics.
 - **Parallelism where the DAG allows**: independent tasks run concurrently; Security and Goal reviews run in parallel, Code review after both.
 - **Prompt linter**: the bundle builder verifies mandatory sections of every agent prompt (escalation protocol, gross violations, verdict formats) — a broken prompt fails the build.
 - **Usage metrics and budgets**: per-stage token usage is logged in the state file and accumulated per epic into `.ai/metrics.md`; each full-profile epic gets a token budget (default 100M), the fast-track, analysis and design paths carry their own defaults in the pipeline skill — warn at 70%, stop-and-ask at 100%.
@@ -146,14 +145,14 @@ Bridge: "findings N and M are ready to become an epic — run the conveyor?"
 
 - Every claim in the report is either verified against the code (`[verified]`) or honestly marked `[hypothesis]` with a way to check it.
 - The report is registered in the project knowledge base, so the next development epic reads it through the wiki index.
-- No QA / Manager / review cycles in this track — it changes nothing; development starts only if you accept the bridge.
+- No QA / epic acceptance / review cycles in this track — it changes nothing; development starts only if you accept the bridge.
 
 ## Install
 
 **From marketplace (primary):**
 1. ZCode → Plugin Marketplace → **Add → Add Plugin Marketplace** → paste this repository's URL.
 2. **Personal → ZCode Pipeline → Install** → restart the session.
-3. Verify: 16 agents, `/init-project`, `pipeline` skill.
+3. Verify: 15 agents, `/init-project`, `pipeline` skill.
 
 ## Usage
 
@@ -172,7 +171,7 @@ Then simply answer the interactive question rounds — everything else (stages, 
 marketplace.json            # marketplace catalog (repo root = marketplace)
 zcode-pipeline/             # the plugin (dir name == manifest name)
   .zcode-plugin/plugin.json
-  agents/                   # 16 subagents
+  agents/                   # 15 subagents
   commands/init-project.md
   skills/pipeline/SKILL.md  # coordinator rules
   assets/AGENTS-template.md # global-rules template with personalization placeholders

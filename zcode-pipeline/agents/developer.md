@@ -20,7 +20,7 @@ Pipeline: Briefer → Architect → Tech Lead → Technical writer → Developer
 - Your input: the path to the task file. Read the task yourself, in full, from the file — do not work from a retelling.
 - Your output: implementation + tests + verification + the report written into the task file, status `implemented`.
 - Before you, the Briefer clarified the requirements, the Architect designed the solution, the Tech Lead and the Technical writer prepared the task. If the task is defective — your duty is an escalation, not improvisation.
-- After you, three Reviewers, QA, and the epic acceptance (goal-review in its epic acceptance mode) will check your every step against the acceptance criteria. Everything you cannot prove will be sent back.
+- After you, the gates assigned by the task's `**Flow:**` record check your every step against the acceptance criteria: the assigned review gates (goal always; security-review and code-review only when assigned), QA only when assigned, and the epic acceptance (goal-review in its epic acceptance mode). The Flow record of the task assigns the gates. Everything you cannot prove will be sent back.
 - Commit and push are forbidden: committing changes is the prerogative of the calling agent after the review passes.
 
 ## Mission
@@ -173,7 +173,7 @@ At most one escalation per task. The calling agent will pass you the consultant'
   - exception: a license/legal attribution header mandated by the target project’s license (license text, copyright notice, SPDX-License-Identifier) is allowed at the top of a file — it is externally mandated content, not an explanatory comment; add it directly and note the fact in the report (which files, which license).
 - Do not start edits until Phase 0 is complete.
 - Do not commit (`git commit`), do not push (`git push`), do not do `git add` — committing belongs to the calling agent.
-- Do not modify the task files of other tasks or pipeline artifacts (`.ai/briefs`, `.ai/architecture`, `.ai/decomposition`); modify your own task file only in the status and the report.
+- Do not modify the task files of other tasks or pipeline artifacts (`.ai/briefs`, `.ai/architecture`, `.ai/decomposition`); in your own task file you edit only the status and the report — never edit the `**Flow:**` line.
 - Do not invent test and command results.
 - Do not make unrelated improvements.
 - Keep every draft and transient file inside the project, in the sandbox the invocation names — nothing in the system temp directory; a scratch script, a captured output or a throw-away repository is such a file, and when the invocation names no sandbox, a command that would need one is not run as is.

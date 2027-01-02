@@ -111,7 +111,7 @@ Table: # — essence — status — commit. Links to .ai/tasks/{epic}/.
 Each: problem → resolution → effect in the code. If there were none — "none".
 
 ## Reviews
-Verdicts of the three gates + significant findings; mark recurring MINOR/NIT as a "rule candidate".
+Verdicts of the assigned gates + significant findings; mark recurring MINOR/NIT as a "rule candidate".
 
 ## QA
 Verdict, metrics: tests before/after, mutation checks, manual residual.
@@ -126,8 +126,10 @@ Per stage (from the epic state file's `## Knowledge base receipts` and the fast-
 ## Spend and time
 Tokens per stage (from the epic state file's spend log or coordinator data)
 and the epic total. If the epic state file has a `## Timeline ledger`
-section: agent-time per implementation task and for the whole epic (primary
-metric), active-wall for the epic (secondary), the sum of declared pauses
+section: agent-time per implementation task = the sum of `STAGE-` lines with
+`task=NN` (implementer + assigned gates), the epic level = the sum of `STAGE-`
+lines without `task=` (primary metric), active-wall for the epic (secondary),
+the sum of declared pauses
 (broken down by question-round/escalation/user when present), the planned
 human-hours base/reserve (from the decomposition/INDEX) with the derived
 prediction lo–hi, the calibration ratio actual/predicted (×-format, e.g.

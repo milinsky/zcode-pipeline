@@ -2,6 +2,50 @@
 
 Format: bundle/plugin versions. Source of truth — this repository (`zcode-pipeline/{agents,commands,skills,assets}`). All entries in English.
 
+## v3.1.0 — 2027-01-02
+
+Each task of an epic now runs its own assigned flow instead of one fixed
+stage order. The flow record assigns the implementer, the risk triggers
+and the optional gates; the gates derive deterministically, and a
+mechanical guard validates the flow records, the snapshot, the ledger
+and the archived verdicts.
+
+### Added
+
+- **Per-task flow record**: each task carries an assigned flow
+  (implementer, risk triggers, code review, QA) copied from the
+  decomposition; gates derive deterministically: goal review on every
+  task, security review on risk triggers, code review and QA as
+  assigned. The floor (implementer, goal review on every task, final
+  epic acceptance) is never skipped and unassigned stages never run.
+- **Task flow guard**: `check_flow.py` validates flow records, the
+  task-flow snapshot, the ledger and the archived verdicts, and
+  fingerprints the project tree for verdict binding.
+- **Task validation check 9**: the validation pass after task authoring
+  verifies every flow record against the decomposition and rejects
+  unknown tokens, invalid presets and mismatched records.
+- **Executor mode for documentation tasks**: documentation tasks run in
+  the technical writer's executor mode with the same implementation
+  contract: report, statuses, rework and a knowledge-base receipt.
+- **Verdict binding and archive**: every review and QA verdict carries
+  a `**Verdict binding:**` line with round, tree fingerprint, epic,
+  task and verdict token; the coordinator verifies it and archives a
+  byte copy of each verdict per task and round, with a mutex on the
+  shared verdict file between concurrent tasks.
+- **Review-loop consultation**: when a finding class repeats after
+  rework or a finding first appears late in the loop, the Tech Lead
+  gives one binding comprehensive instruction covering the whole class
+  instead of another single-finding pass.
+
+### Changed
+
+- **Stage execution by assigned gates**: the coordinator derives the
+  gates from each task's flow record; the static order of three reviews
+  followed by QA is replaced by the assigned gates, with goal review on
+  every task and security review only on risk triggers; task statuses
+  and final epic acceptance follow the assigned gates and flow
+  conformance.
+
 ## v3.0.0 — 2027-01-01
 
 The final acceptance of an epic moved from the Manager agent to a

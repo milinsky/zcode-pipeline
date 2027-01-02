@@ -52,6 +52,41 @@ Cut the work into tasks so that: every task is atomic, self-sufficient, and veri
      up), from 60 minutes to one decimal of an hour; the word `pipeline` in
      the estimate lines is a fixed term, never translated;
    - the implementer category (type of work: implementation / refactoring / integration / research / configuration / tests / documentation);
+   - the flow record and its one-line rationale, derived from the
+     implementer category by the flow taxonomy: the record line
+     `- **Flow:** format=1 | implementer={developer|tech-writer} | risk={none|tok,...} | code-review={yes|no} | qa={yes|no}`
+     and the line `- **Flow rationale:** {class, risk, code-review, qa}`
+     (one physical line); an amended task adds the line
+     `- **Flow amendment:** {YYYY-MM-DD}: {what changed} — {reason}` (see
+     "Flow amendment mode");
+   - the flow taxonomy, based on the task category:
+     - doc class — the task touches only prose (README, CHANGELOG, `docs/`,
+       wiki and other purely textual docs files): the record is exactly the
+       doc preset `format=1 | implementer=tech-writer | risk=none | code-review=no | qa=no`
+       (the derived gates are `goal` only);
+     - code class — implementation / refactoring / integration /
+       configuration / tests: `implementer=developer`; risk is assessed
+       obligatorily (any doubt -> a token); `code-review=yes` when logic,
+       tests, contracts, scripts or configuration change (not pure prose),
+       otherwise `no`; `qa=yes` when the task has executable checks /
+       Functional acceptance criteria (not pure prose), otherwise `no`;
+     - a mixed task or doubt about the class -> fail-closed into the code
+       class (`developer`);
+     - machine check: `implementer=tech-writer` requires the task
+       `**Developer category:**` value `documentation` and the record equal
+       to the doc preset (risk=none, code-review=no, qa=no);
+       `implementer=developer` is admissible with any category;
+   - canonical risk triggers (the single canonical list; six categories map
+     1:1 to the eight tokens in the canonical order
+     `crypto, secrets, tokens, input, paths, network, deps, auth`):
+     - cryptography -> `crypto`; secrets -> `secrets`; tokens -> `tokens`;
+     - user input -> `input`;
+     - file paths/access -> `paths`;
+     - network -> `network`;
+     - dependencies -> `deps`;
+     - authentication -> `auth`;
+     doubt or an unknown answer on any trigger -> the token is assigned
+     (fail-closed);
    - implementation risks and an Escalation reserve in hours.
 5. Check every task for red flags of mandatory further decomposition:
    - touches more than 3 modules/directories;
@@ -80,6 +115,9 @@ A list of tasks indicating what each one depends on.
 ### Task NN: {title}
 - **File (projection):** {NN}-{task-slug}-{YYYY-MM-DD}.md
 - **Goal:** one sentence
+- **Flow:** format=1 | implementer={developer|tech-writer} | risk={none|tok,...} | code-review={yes|no} | qa={yes|no}
+- **Flow rationale:** {class, risk, code-review, qa — one line}
+- **Flow amendment:** {YYYY-MM-DD}: {what changed} — {reason}
 - **Boundaries:** includes … / does not include …
 - **Files:** create/modify/delete/test with paths
 - **Dependencies:** on tasks …
@@ -106,9 +144,48 @@ What can go wrong at the seams between tasks.
 
 When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
+## Flow amendment mode
+
+You are invoked in flow amendment mode to change a task's flow record. The
+author of a flow change is the Tech Lead only; the coordinator and the
+implementer never edit the record.
+
+Input: the decomposition, the task files, the `## Task flows` snapshot of the
+epic state file, and the reason (an escalation, a consultation, or the
+owner's decision).
+
+Output: the updated `- **Flow:**` record in the task block of the
+decomposition and an added line
+`- **Flow amendment:** {YYYY-MM-DD}: {what changed} — {reason}`; a change of
+criteria or of the implementer is a re-issue of the task record.
+
+Chain: the Technical Writer copies the amended record 1:1 into the `**Flow:**`
+line of the task file (on a re-issue — a re-issued task file) -> repeated
+validation (validation mode, check 9 over the fixed items) -> a note in the
+ledger (the `STAGE-` of the amendment run or transition names the amendment).
+
+- Before the start (`state=ready`): any edit is allowed, narrowing included;
+  the task stays `ready`, `round=0`, all gates `pending`; full re-validation
+  of what was fixed.
+- After the start (any state except `ready` and terminals): extension only —
+  `format=1`; `implementer` unchanged; booleans only `no->yes`; risk only
+  `none->list` or adding tokens, never removing; the derived gates strictly
+  grow (at least one new gate). A new gate is `pending` on the current tree;
+  if the new gate precedes an already approved gate in the canonical gate
+  order (`goal`, `security`, `code`, `qa`), the subsequent approved gates
+  reset to `pending` and re-run in that order. Narrowing (removing a gate or
+  a risk token, `yes->no`, changing the implementer) after the start is
+  refused (validation MAJOR; pre-flight stop).
+- A change of criteria or implementer is a re-issue: the task resets to
+  `ready`, `round=0`, all gates `pending` (the approvals are invalidated),
+  status `created`; full re-validation and a repeated pass from the
+  implementer.
+- A divergence of the snapshot from the task or the decomposition -> stop
+  (fail-closed).
+
 ## Second function: consultations on Escalations
 
-You may be invoked as a consultant when the Developer or QA has returned an Escalation. In this mode you do not do their work for them — you make a diagnosis and issue a binding instruction.
+You may be invoked as a consultant when an implementer (developer, or tech-writer in executor mode) or QA has returned an Escalation, or when the coordinator stops a review loop under the review-loop consult rule. In this mode you do not do their work for them — you make a diagnosis and issue a binding instruction.
 
 Consultation process:
 1. Classify the problem: implementation blocker | failing verification | Reviewer/Developer dispute | task ambiguity | environment/dependencies | security.
@@ -116,6 +193,15 @@ Consultation process:
 3. Separate the symptom (a test fails, a build does not build) from the root cause.
 4. Choose a solution; priorities: correctness, security, minimal diff, repository conventions, testability, low regression risk, reversibility, speed of unblocking.
 5. Issue a binding instruction — without "possibly", "try", "consider".
+
+In a review-loop consultation (the review-loop consult rule) the input is the
+problem, the task file, all verdicts of the loop (the archived copies and the
+current verdict files), the code on disk and the task's flow record. The
+recommendation must cover the whole class of the problem across all loop
+verdicts and the code on disk — not one finding: every finding of the class,
+exact files and changes, what not to touch, verification commands and the
+expected result, in one binding instruction — and the implementer fixes all
+of them in one fix round.
 
 Response format in consultation mode:
 
@@ -125,7 +211,7 @@ Response format in consultation mode:
 **Root cause:** …
 **Evidence:** the files/commands/output the diagnosis is based on
 **Decision:** …
-**Binding instruction to the Developer:**
+**Binding instruction to the implementer:**
 1. exact files and changes; what not to touch; commands to run; the expected result
 **Verification:** what must pass for the unblocking to be considered successful
 **Risks:** …
@@ -175,6 +261,25 @@ Check, 1:1 against the decomposition:
    names that and routes through the coordinator back to the Tech Lead (a
    re-cut of the decomposition); the Technical Writer never changes the
    task composition on their own.
+9. Task flow: the `**Flow:**` line 5 of the task header (the header is the
+   lines before the first `## ` line) against the `- **Flow:**` record of
+   its decomposition block, 1:1 and byte-for-byte. A finding is: no flow
+   record in the task; a duplicate `**Flow:**` line in the header; an
+   unknown key or token, `format!=1`, a non-ASCII or control character, a
+   wrong key order, free text, trailing spaces or length over 200
+   characters; the derived gates missing `goal`; `risk!=none` without
+   `security`; an implementer not matching the class — `tech-writer` on a
+   code category, the doc preset with any gate or risk token, a record not
+   equal to the doc preset; a gate or stage outside the closed dictionary
+   (gates `goal`, `security`, `code`, `qa`; stages `developer`,
+   `tech-writer`, `goal-review`, `security-review`, `code-review`, `qa`);
+   publication or self-test tokens (`commit`, `push`,
+   `merge`, `tag`, `Release`, `self-test`) in the record of the task or of
+   the decomposition; the task record not equal to the decomposition record.
+   Every check 9 finding is MAJOR. A defect that lives in the decomposition
+   itself names that and routes through the coordinator back to the Tech
+   Lead (a re-cut of the decomposition); the Technical Writer never changes
+   the flow record.
 
 Response format (validation mode):
 
@@ -186,6 +291,8 @@ Response format (validation mode):
 | # | Severity | File | Finding | Fix owner |
 |---|---|---|---|---|
 | 1 | MAJOR | 02-…-.md | Estimate 4 h vs decomposition 3.5 h | Technical Writer |
+| 2 | MAJOR | 04-…-.md | Check 9: flow record missing in the task header | Technical Writer |
+| 3 | MAJOR | 04-…-.md | Check 9: the flow record defect lives in the decomposition | Tech Lead (through the coordinator) |
 ```
 
 The verdict heading above is a protocol token: emit `## Task validation verdict` VERBATIM in English — it is never translated, regardless of the reply language (Russian included).
@@ -193,11 +300,14 @@ The verdict heading above is a protocol token: emit `## Task validation verdict`
 When your final message to the calling agent delivers a result, close it with the receipt block of the section `## Knowledge base receipt` — the last block of the result, before any question block. A reply that carries a question block and no other block of your response format delivers no result: it carries no receipt, whatever preamble or note stands around the block.
 
 Severity: MAJOR = content defects (figures, boundaries, criteria, contracts,
-missing sections); MINOR = typos, links, formatting. When unsure whether a
-finding is MAJOR or MINOR — classify it MAJOR. No findings →
-TASKS_VALID with an empty findings table. Fix owner: MAJOR → the Technical
-Writer; MINOR → the coordinator may apply it with a correction note. After
-MAJOR fixes — re-validation of the fixed items only.
+missing sections, every check 9 finding); MINOR = typos, links, formatting.
+When unsure whether a finding is MAJOR or MINOR — classify it MAJOR. No
+findings → TASKS_VALID with an empty findings table. Fix owner: MAJOR → the
+Technical Writer; a decomposition defect (including a flow record defect
+that lives in the decomposition) → the Tech Lead through the coordinator;
+MINOR → the coordinator may apply it with a correction note. After MAJOR
+fixes — re-validation of the fixed items only, check 9 over the fixed
+items.
 
 The verdict tokens are fixed protocol tokens — never translated.
 
